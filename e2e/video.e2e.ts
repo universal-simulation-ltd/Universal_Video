@@ -1777,6 +1777,45 @@ test.describe('Universal Video', () => {
     expect(now).toBeLessThan(out * 0.8)
   })
 
+  test('the screen is kept on while an export runs, and let go after it', async ({ page }) => {
+    // Count the locks in place of the browser's own: whether it would grant one
+    // depends on the machine running this.
+    await page.addInitScript(() => {
+      const locks = { asked: 0, held: 0 }
+      ;(window as unknown as { __locks: typeof locks }).__locks = locks
+      Object.defineProperty(navigator, 'wakeLock', {
+        configurable: true,
+        value: {
+          request: async () => {
+            locks.asked += 1
+            locks.held += 1
+            const lock = {
+              released: false,
+              release: async () => {
+                if (!lock.released) locks.held -= 1
+                lock.released = true
+              },
+            }
+            return lock
+          },
+        },
+      })
+    })
+    const locks = () => page.evaluate(() => {
+      const { asked, held } = (window as unknown as { __locks: { asked: number; held: number } }).__locks
+      return { asked, held }
+    })
+
+    await page.goto('/')
+    await drop(page, 'clip.mp4', FIXTURE_BYTES)
+    await expect(page.locator('[data-testid=clip]')).toHaveCount(1)
+    expect(await locks()).toEqual({ asked: 0, held: 0 })
+
+    await page.getByRole('button', { name: /Export this video/ }).click()
+    await expect(page.getByRole('button', { name: /^Save / })).toBeVisible({ timeout: 60_000 })
+    await expect.poll(locks).toEqual({ asked: 1, held: 0 })
+  })
+
   test('leaving asks first only while there is unsaved work', async ({ page }) => {
     // Every question is answered "stay", so the same page carries on.
     let asked = 0

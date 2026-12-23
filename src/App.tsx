@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { DropRing, UniversalAppsNavBar, UpdateNotice, isInstalledApp, type AboutAppConfig } from '@unisim/sdk'
+import { DropRing, UniversalAppsNavBar, UpdateNotice, useKeepAwake, useLeaveWarning, type AboutAppConfig } from '@unisim/sdk'
 // Generated — `npm run credits` after any dependency change. Never edit it by
 // hand: it is read off the installed tree, so a hand-kept list drifts from the
 // lockfile the first time anyone upgrades anything, and a credits list naming a
@@ -133,21 +133,16 @@ export default function App() {
   }, [checkSupport])
 
   // Closing the tab is the end of an edit, so the browser asks first: while
-  // there is unsaved work, or an export is still running. A real browser only:
-  // an installed app's shell shows no question for this and would just refuse
-  // to close.
-  useEffect(() => {
-    if (isInstalledApp()) return
-    function onBeforeUnload(e: BeforeUnloadEvent) {
-      const { timeline, safeTimeline, status: now } = useEditorStore.getState()
-      if (now !== 'exporting' && !hasUnsavedEdit(timeline, safeTimeline)) return
-      e.preventDefault()
-      // Chromium still wants the legacy assignment to raise the prompt.
-      e.returnValue = ''
-    }
-    window.addEventListener('beforeunload', onBeforeUnload)
-    return () => window.removeEventListener('beforeunload', onBeforeUnload)
-  }, [])
+  // there is unsaved work, or an export is still running. Read from the store
+  // at the moment of leaving, so no edit has to re-render the page for it.
+  useLeaveWarning(() => {
+    const { timeline, safeTimeline, status: now } = useEditorStore.getState()
+    return now === 'exporting' || hasUnsavedEdit(timeline, safeTimeline)
+  })
+
+  // A long export outlasts the screen's own timer, and a device that goes to
+  // sleep stops encoding.
+  useKeepAwake(status === 'exporting')
 
   // The three keys every editor has. Deliberately ignored while the focus is in
   // a field, or typing "3" into the out-point box would delete a clip.
