@@ -66,6 +66,7 @@ import { segmentsOf, separateBlocked, zipName, type ExportMode } from '../lib/se
 import { batchProgress, secondsRemaining } from '../lib/eta'
 import { deleteRecent, getRecent, listRecents, saveRecent, type RecentMeta } from '../lib/recents'
 import { readRotation } from '../lib/strips/rotation'
+import { sameClips } from '../lib/unsaved'
 
 /**
  * The editor IS the app.
@@ -129,6 +130,13 @@ export interface BatchPiece {
   file: ConvertedFile | null
 }
 
+/** The last delete: the timeline on either side of it, for Undo. */
+export interface DeletedClip {
+  clipId: ClipId
+  before: Timeline
+  after: Timeline
+}
+
 /** Stills we can put on the timeline as an intro or outro card. */
 export const IMAGE_INPUT_EXTS = ['png', 'jpg', 'jpeg', 'webp', 'gif', 'avif', 'bmp']
 
@@ -149,6 +157,15 @@ interface EditorState {
   timeline: Timeline
   assets: Record<SourceId, SourceAsset>
   selectedClipId: ClipId | null
+  /**
+   * What Undo would put back, or null. Kept only while the clips are still as
+   * the delete left them, so what comes back is always exactly what went. The
+   * source's `File` and object URL are never released by a delete (only by
+   * `reset()`), so the restored clip plays and exports as before.
+   */
+  deleted: DeletedClip | null
+  /** The timeline as opened or as last exported. See `hasUnsavedEdit()`. */
+  safeTimeline: Timeline | null
   playheadSec: number
   playing: boolean
   /**
@@ -240,7 +257,11 @@ interface EditorState {
 
   cut(): void
   removeSelected(): void
+  /** Put the last deleted clip back exactly as it was. */
+  undoDelete(): void
   trim(clipId: ClipId, edge: 'in' | 'out', timelineSec: number): void
+  /** Take back a trim the browser interrupted: the clips, and the Undo it retired. */
+  cancelTrim(before: Pick<EditorState, 'timeline' | 'deleted'>): void
   drag(clipId: ClipId, startSec: number, track: number): void
   transition(clipId: ClipId, side: 'in' | 'out', kind: Transition['kind'] | null, durationSec?: number): void
   audio(clipId: ClipId, patch: { enabled?: boolean; gain?: number }): void
@@ -343,7 +364,7 @@ export const useEditorStore = create<EditorState>((set, get) => {
    * user can still change it, rather than discovered when Export is pressed.
    */
   function reflow(timeline: Timeline, overrides: Partial<EditorState> = {}) {
-    const { assets, settings, frame, mode } = get()
+    const { assets, settings, frame, mode, deleted } = get()
     const framed = applyFrame(timeline, frame)
     // ⚠️ The MODE goes into the plan, because the two modes predict different
     // numbers from the same timeline — a gap is black in a joined movie and
@@ -359,7 +380,16 @@ export const useEditorStore = create<EditorState>((set, get) => {
       : null
     // Any edit, frame or mode change answers a stale "can't be written out
     // yet" notice: it described a timeline that no longer exists.
-    set({ timeline: framed, plan, blocked: null, ...overrides } as Partial<EditorState>)
+    set({
+      timeline: framed,
+      plan,
+      blocked: null,
+      // Any other change to the clips is the newer edit, and retires the Undo.
+      // So is a card's new length: the clip that went may no longer fit in it.
+      deleted:
+        deleted && framed.sources === deleted.after.sources && sameClips(framed, deleted.after) ? deleted : null,
+      ...overrides,
+    } as Partial<EditorState>)
   }
 
   return {
@@ -368,6 +398,8 @@ export const useEditorStore = create<EditorState>((set, get) => {
     timeline: emptyTimeline(),
     assets: {},
     selectedClipId: null,
+    deleted: null,
+    safeTimeline: null,
     playheadSec: 0,
     playing: false,
     zoomFactor: FIT,
@@ -400,6 +432,7 @@ export const useEditorStore = create<EditorState>((set, get) => {
       set({ status: 'reading', error: null, result: null, pieces: null, savedTo: null, partial: null })
 
       let timeline = get().timeline
+      const opening = !timeline.clips.length
       const assets = { ...get().assets }
       const problems: string[] = []
       const remember: { file: File; probe: { durationSec: number; width: number; height: number } }[] = []
@@ -481,6 +514,8 @@ export const useEditorStore = create<EditorState>((set, get) => {
         error: problems.length ? problems.join(' ') : null,
         selectedClipId: timeline.clips.length ? timeline.clips[timeline.clips.length - 1].id : null,
       })
+      // Only opened so far: the files are on the disk and nothing is lost yet.
+      if (opening && timeline.clips.length) set({ safeTimeline: get().timeline })
 
       // Remember them, in the background and never in the way: `saveRecent`
       // swallows a full quota or a private window, and the editor is already
@@ -537,10 +572,27 @@ export const useEditorStore = create<EditorState>((set, get) => {
     removeSelected: () => {
       const { timeline, selectedClipId } = get()
       if (!selectedClipId) return
-      reflow(deleteClip(timeline, selectedClipId), { selectedClipId: null })
+      const after = deleteClip(timeline, selectedClipId)
+      reflow(after, { selectedClipId: null, deleted: { clipId: selectedClipId, before: timeline, after } })
+    },
+
+    undoDelete: () => {
+      const { timeline, deleted, status } = get()
+      // Not under an export that is reading the timeline, nor while files are
+      // being added to a copy of it.
+      if (!deleted || status === 'exporting' || status === 'reading') return
+      // The clips go back; the frame and the source list stay as they are now.
+      reflow({ ...timeline, clips: deleted.before.clips }, {
+        selectedClipId: deleted.clipId,
+        deleted: null,
+        status: status === 'empty' ? 'editing' : status,
+      })
     },
 
     trim: (clipId, edge, timelineSec) => reflow(trimClip(get().timeline, clipId, edge, timelineSec)),
+
+    cancelTrim: (before) =>
+      reflow({ ...get().timeline, clips: before.timeline.clips }, { deleted: before.deleted }),
 
     drag: (clipId, startSec, track) => reflow(moveClip(get().timeline, clipId, startSec, track)),
 
@@ -747,11 +799,13 @@ export const useEditorStore = create<EditorState>((set, get) => {
             const zip = await zipPieces(kept, zipName(timeline))
             set({ status: 'done', result: zip, savedTo: null, pieces, partial })
           }
+          // A batch with a piece missing has not written the whole edit out.
+          if (!partial) set({ safeTimeline: timeline })
         } else {
           const result = await exportTimeline({ timeline, files, settings }, (detail) =>
             track(detail, firstPiece),
           )
-          set({ status: 'done', result, pieces: null, savedTo: null, partial: null })
+          set({ status: 'done', result, pieces: null, savedTo: null, partial: null, safeTimeline: timeline })
         }
       } catch (err) {
         // Whatever went wrong, the edit itself survives it — the timeline is
@@ -824,6 +878,8 @@ export const useEditorStore = create<EditorState>((set, get) => {
         timeline: emptyTimeline(),
         assets: {},
         selectedClipId: null,
+        deleted: null,
+        safeTimeline: null,
         playheadSec: 0,
         playing: false,
         // `viewportPx` deliberately survives a reset: it is a fact about the

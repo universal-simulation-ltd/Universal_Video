@@ -1,5 +1,4 @@
 import {
-  useCallback,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -152,15 +151,6 @@ export default function TimelineView() {
     el.scrollLeft = at * pxPerSec - keep
   }, [pxPerSec])
 
-  const secondsAt = useCallback(
-    (clientX: number) => {
-      const rect = surfaceRef.current?.getBoundingClientRect()
-      if (!rect) return 0
-      return Math.max(0, (clientX - rect.left) / pxPerSec)
-    },
-    [pxPerSec],
-  )
-
   return (
     <section
       data-testid="timeline"
@@ -222,7 +212,6 @@ export default function TimelineView() {
                 clip={clip}
                 rows={rows}
                 pxPerSec={pxPerSec}
-                secondsAt={secondsAt}
                 surfaceRef={surfaceRef}
                 showStrips={!hideStrips}
               />
@@ -318,26 +307,39 @@ function Playhead({
   )
 }
 
+/**
+ * How far the pointer has to travel, in pixels, before a press becomes a drag.
+ * Without it a click that wobbles by a pixel moves or trims the clip by a few
+ * milliseconds, which is an edit nobody made. A finger wobbles more.
+ */
+const DRAG_START_PX = 4
+const DRAG_START_TOUCH_PX = 8
+
 interface DragState {
   kind: 'move' | 'in' | 'out'
   pointerX: number
   pointerY: number
   startSec: number
   track: number
+  /** Set once it has gone far enough to be a drag, and never unset. */
+  started: boolean
+  /** The edge being trimmed and the scale, both as the press found them. */
+  edgeSec: number
+  pxPerSec: number
+  /** What a trim goes back to if the browser takes the finger to scroll. */
+  before: Pick<ReturnType<typeof useEditorStore.getState>, 'timeline' | 'deleted'>
 }
 
 function ClipBlock({
   clip,
   rows,
   pxPerSec,
-  secondsAt,
   surfaceRef,
   showStrips,
 }: {
   clip: Clip
   rows: number
   pxPerSec: number
-  secondsAt: (clientX: number) => number
   surfaceRef: RefObject<HTMLDivElement>
   showStrips: boolean
 }) {
@@ -347,6 +349,7 @@ function ClipBlock({
   const select = useEditorStore((s) => s.select)
   const drag = useEditorStore((s) => s.drag)
   const trim = useEditorStore((s) => s.trim)
+  const cancelTrim = useEditorStore((s) => s.cancelTrim)
   const [dragState, setDragState] = useState<DragState | null>(null)
   const [preview, setPreview] = useState<{ startSec: number; track: number } | null>(null)
   // Where the magnet is holding, for the guide line. Null while free.
@@ -363,11 +366,21 @@ function ClipBlock({
     e.stopPropagation()
     ;(e.target as Element).setPointerCapture?.(e.pointerId)
     select(clip.id)
-    setDragState({ kind, pointerX: e.clientX, pointerY: e.clientY, startSec: clip.startSec, track: clip.track })
+    setDragState({ kind, pointerX: e.clientX, pointerY: e.clientY, startSec: clip.startSec, track: clip.track, started: false, edgeSec: kind === 'out' ? span.end : span.start, pxPerSec, before: useEditorStore.getState() })
   }
 
   const onPointerMove = (e: PointerEvent) => {
     if (!dragState) return
+    if (!dragState.started) {
+      const across = Math.abs(e.clientX - dragState.pointerX)
+      const down = Math.abs(e.clientY - dragState.pointerY)
+      // A finger scrolling the page from a trim handle goes mostly up or down,
+      // and must not cut the clip (or cost an Undo): a trim starts sideways.
+      if (dragState.kind !== 'move' && e.pointerType === 'touch' && down >= across) return
+      const travelled = dragState.kind === 'move' ? Math.hypot(across, down) : across
+      if (travelled <= (e.pointerType === 'touch' ? DRAG_START_TOUCH_PX : DRAG_START_PX)) return
+      setDragState({ ...dragState, started: true })
+    }
     if (dragState.kind === 'move') {
       const dx = (e.clientX - dragState.pointerX) / pxPerSec
       const rect = surfaceRef.current?.getBoundingClientRect()
@@ -392,7 +405,9 @@ function ClipBlock({
     }
     // Trimming is applied live: it is clamped and idempotent, so there is
     // nothing to be gained by waiting for the pointer to come up.
-    trim(clip.id, dragState.kind, secondsAt(e.clientX))
+    // ⚠️ Measured at the scale the press found. A shorter clip makes the timeline
+    // refit, so reading the time under the pointer ran away: 30 px cut 1.5 s.
+    trim(clip.id, dragState.kind, dragState.edgeSec + (e.clientX - dragState.pointerX) / dragState.pxPerSec)
   }
 
   const onPointerUp = () => {
@@ -400,6 +415,17 @@ function ClipBlock({
     // screen. Nothing re-snaps here — a second, differently-parameterised snap
     // at drop time is how a clip lands somewhere the user did not see.
     if (dragState?.kind === 'move' && preview) drag(clip.id, preview.startSec, preview.track)
+    endDrag()
+  }
+
+  // The browser took the finger to scroll the page, so the clip goes back
+  // rather than landing part-way. A move was only a preview; a trim is live.
+  const onPointerCancel = () => {
+    if (dragState?.started && dragState.kind !== 'move') cancelTrim(dragState.before)
+    endDrag()
+  }
+
+  const endDrag = () => {
     setDragState(null)
     setPreview(null)
     setSnappedAt(null)
@@ -454,7 +480,7 @@ function ClipBlock({
       data-audio={clip.audio.enabled ? 'on' : 'off'}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
-      onPointerCancel={onPointerUp}
+      onPointerCancel={onPointerCancel}
       className={`absolute z-10 overflow-hidden rounded-lg border-2 shadow-sm ${
         selected
           ? 'border-orange-500 ring-2 ring-orange-300 dark:ring-orange-500/40'
@@ -558,7 +584,7 @@ function Handle({
         const at = side === 'in' ? clip.startSec + step : clipSpan(clip).end + step
         trim(clip.id, side, at)
       }}
-      className={`absolute top-0 z-10 h-full w-2 cursor-ew-resize bg-orange-500/0 hover:bg-orange-500/60 focus-visible:bg-orange-500/70 ${
+      className={`absolute top-0 z-10 h-full w-2 cursor-ew-resize touch-pan-y bg-orange-500/0 hover:bg-orange-500/60 focus-visible:bg-orange-500/70 ${
         side === 'in' ? 'left-0' : 'right-0'
       }`}
     />

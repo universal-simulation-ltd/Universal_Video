@@ -1615,6 +1615,206 @@ test.describe('Universal Video', () => {
     await expect(page.getByRole('button', { name: /Export 2 separate videos/ })).toBeEnabled()
     await expect(page.locator('[data-testid=clip]')).toHaveCount(2)
   })
+
+  test('a deleted clip comes back exactly with Undo, and still exports', async ({ page }) => {
+    await page.goto('/')
+    await drop(page, 'clip.mp4', FIXTURE_BYTES)
+    await page.getByLabel('Out point').fill('1.2')
+    await page.getByLabel('Volume of this clip').fill('0.5')
+    await page.getByLabel('Going out transition', { exact: true }).selectOption('fade')
+    const before = await clips(page)
+
+    // The only clip, so its delete takes the whole editor off the screen.
+    await page.getByRole('button', { name: 'Delete this clip' }).click()
+    await expect(page.locator('[data-testid=clip]')).toHaveCount(0)
+    await page.getByTestId('undo-delete').getByRole('button', { name: 'Undo' }).click()
+
+    await expect(page.getByTestId('undo-delete')).toHaveCount(0)
+    expect(await clips(page)).toEqual(before)
+    await expect(page.getByLabel('Volume of this clip')).toHaveValue('0.5')
+    await expect(page.getByLabel('Going out transition', { exact: true })).toHaveValue('fade')
+    await expect(page.locator('[data-testid=waveform]')).toHaveAttribute('data-state', 'done')
+
+    // The proof that the file behind it was never let go.
+    await page.getByRole('button', { name: /^Export this/ }).click()
+    await expect(page.getByRole('button', { name: /^Save / })).toBeVisible({ timeout: 60_000 })
+    const result = await readBackExport(page)
+    expect(result.duration).toBeGreaterThan(1)
+    expect(result.duration).toBeLessThan(1.4)
+  })
+
+  test('Ctrl+Z brings a deleted clip back, but not from inside a box being typed in', async ({ page }) => {
+    await page.goto('/')
+    await drop(page, 'clip.mp4', FIXTURE_BYTES)
+    await addClip(page, 'second.mp4', FIXTURE_BYTES)
+    await expect(page.locator('[data-testid=clip]')).toHaveCount(2)
+    const before = await clips(page)
+
+    await page.locator('[data-testid=clip]').first().click()
+    await page.keyboard.press('Delete')
+    await expect(page.locator('[data-testid=clip]')).toHaveCount(1)
+    await page.locator('[data-testid=clip]').click()
+    await page.getByLabel('In point').focus()
+    await page.keyboard.press('Control+z')
+    await expect(page.locator('[data-testid=clip]')).toHaveCount(1)
+
+    await page.getByLabel('Playhead').focus()
+    await page.keyboard.press('Control+z')
+    await expect(page.locator('[data-testid=clip]')).toHaveCount(2)
+    expect(await clips(page)).toEqual(before)
+  })
+
+  test('a click that wobbles is not an edit, and does not cost the Undo', async ({ page }) => {
+    await page.goto('/')
+    await drop(page, 'clip.mp4', FIXTURE_BYTES)
+    await addClip(page, 'second.mp4', FIXTURE_BYTES)
+    await expect(page.locator('[data-testid=clip]')).toHaveCount(2)
+    const before = await clips(page)
+
+    await page.locator('[data-testid=clip]').first().click()
+    await page.keyboard.press('Delete')
+    const left = page.locator('[data-testid=clip]')
+    await expect(left).toHaveCount(1)
+    await left.scrollIntoViewIfNeeded()
+
+    const press = async (fromLeft: number, dx: number) => {
+      const box = (await left.boundingBox())!
+      const y = box.y + box.height / 2
+      await page.mouse.move(box.x + fromLeft, y)
+      await page.mouse.down()
+      await page.mouse.move(box.x + fromLeft + dx, y, { steps: dx })
+      await page.mouse.up()
+    }
+    // The body of the clip, then its trim handle.
+    await press(60, 3)
+    await press(4, 3)
+    expect(await clips(page)).toEqual(before.slice(1))
+    await expect(page.getByTestId('undo-delete')).toBeVisible()
+    await page.keyboard.press('Control+z')
+    await expect(left).toHaveCount(2)
+    expect(await clips(page)).toEqual(before)
+  })
+
+  for (const where of ['clip', 'start handle', 'end handle'] as const) test(`scrolling with a finger on a clip does not change it, or cost the Undo: ${where}`, async ({ browser, baseURL }) => {
+    const context = await browser.newContext({ baseURL, viewport: { width: 390, height: 800 }, hasTouch: true, isMobile: true })
+    const page = await context.newPage()
+    await page.goto('/')
+    await drop(page, 'clip.mp4', FIXTURE_BYTES)
+    await addClip(page, 'second.mp4', FIXTURE_BYTES)
+    await expect(page.locator('[data-testid=clip]')).toHaveCount(2)
+    const before = await clips(page)
+    await page.locator('[data-testid=clip]').first().tap()
+    await page.keyboard.press('Delete')
+    const left = page.locator('[data-testid=clip]')
+    await expect(left).toHaveCount(1)
+
+    await left.evaluate((el) => el.scrollIntoView({ block: 'center' }))
+    const box = (await left.boundingBox())!
+    const from = await page.evaluate(() => window.scrollY)
+    const x = where === 'clip' ? box.x + 40 : where === 'start handle' ? box.x + 5 : box.x + box.width - 5
+    // Nobody swipes dead straight.
+    const drift = where === 'end handle' ? -0.6 : 0.6
+    const cdp = await context.newCDPSession(page)
+    const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', up = 0) =>
+      cdp.send('Input.dispatchTouchEvent', {
+        type,
+        touchPoints: type === 'touchEnd' ? [] : [{ x: x + drift * up, y: box.y + 15 - up }],
+      })
+    await touch('touchStart')
+    for (let up = 3; up <= 120; up += 3) await touch('touchMove', up)
+    await touch('touchEnd')
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(from)
+
+    expect(await clips(page)).toEqual(before.slice(1))
+    await page.getByTestId('undo-delete').getByRole('button', { name: 'Undo' }).tap()
+    await expect(left).toHaveCount(2)
+    expect(await clips(page)).toEqual(before)
+    await context.close()
+  })
+
+  test('a finger drag sideways on a trim handle trims all the way', async ({ browser, baseURL }) => {
+    const context = await browser.newContext({ baseURL, viewport: { width: 390, height: 800 }, hasTouch: true, isMobile: true })
+    const page = await context.newPage()
+    await page.goto('/')
+    await drop(page, 'clip.mp4', FIXTURE_BYTES)
+    const clip = page.locator('[data-testid=clip]')
+    await expect(clip).toHaveCount(1)
+    await clip.evaluate((el) => el.scrollIntoView({ block: 'center' }))
+    const box = (await clip.boundingBox())!
+    const cdp = await context.newCDPSession(page)
+    const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', across = 0) =>
+      cdp.send('Input.dispatchTouchEvent', {
+        type,
+        touchPoints: type === 'touchEnd' ? [] : [{ x: box.x + 4 + across, y: box.y + 15 + across / 10 }],
+      })
+    await touch('touchStart')
+    for (let across = 3; across <= box.width / 2; across += 3) await touch('touchMove', across)
+    await touch('touchEnd')
+    expect(Number(await clip.getAttribute('data-in'))).toBeGreaterThan(0.6)
+    await context.close()
+  })
+
+  test('a small drag on the end handle makes a small trim, though the timeline refits', async ({ page }) => {
+    await page.goto('/')
+    await drop(page, 'clip.mp4', FIXTURE_BYTES)
+    const clip = page.locator('[data-testid=clip]')
+    await expect(clip).toHaveCount(1)
+    await clip.scrollIntoViewIfNeeded()
+    const box = (await clip.boundingBox())!
+    const out = Number(await clip.getAttribute('data-out'))
+    await page.mouse.move(box.x + box.width - 4, box.y + 15)
+    await page.mouse.down()
+    await page.mouse.move(box.x + box.width * 0.75 - 4, box.y + 15, { steps: 20 })
+    await page.mouse.up()
+    const now = Number(await clip.getAttribute('data-out'))
+    expect(now).toBeGreaterThan(out * 0.7)
+    expect(now).toBeLessThan(out * 0.8)
+  })
+
+  test('leaving asks first only while there is unsaved work', async ({ page }) => {
+    // Every question is answered "stay", so the same page carries on.
+    let asked = 0
+    page.on('dialog', (dialog) => {
+      if (dialog.type() === 'beforeunload') asked += 1
+      void dialog.dismiss()
+    })
+    const triesToLeave = async () => {
+      asked = 0
+      await page.goto('/?again').catch(() => {})
+      return asked === 1
+    }
+
+    await page.goto('/')
+    await drop(page, 'clip.mp4', FIXTURE_BYTES)
+    // A real click first: the browser never asks on a page nobody has touched.
+    await page.locator('[data-testid=clip]').click()
+    expect(await triesToLeave()).toBe(false)
+
+    await drop(page, 'clip.mp4', FIXTURE_BYTES)
+    await page.locator('[data-testid=clip]').click()
+    await page.getByLabel('Out point').fill('1')
+    expect(await triesToLeave()).toBe(true)
+    await expect(page.locator('[data-testid=clip]')).toHaveAttribute('data-out', '1.000')
+
+    // Nothing on the timeline is nothing to lose.
+    await page.getByRole('button', { name: 'Delete this clip' }).click()
+    expect(await triesToLeave()).toBe(false)
+
+    await drop(page, 'clip.mp4', FIXTURE_BYTES)
+    await page.locator('[data-testid=clip]').click()
+    await page.getByLabel('Out point').fill('1')
+
+    // Exported: written out, so no longer something leaving would lose.
+    await page.getByRole('button', { name: /Export this video/ }).click()
+    await expect(page.getByRole('button', { name: /^Save / })).toBeVisible({ timeout: 60_000 })
+    expect(await triesToLeave()).toBe(false)
+
+    await drop(page, 'clip.mp4', FIXTURE_BYTES)
+    await page.locator('[data-testid=clip]').click()
+    await page.getByLabel('Out point').fill('1')
+    await page.getByRole('button', { name: 'Start again' }).click()
+    expect(await triesToLeave()).toBe(false)
+  })
 })
 
 /**

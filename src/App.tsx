@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { DropRing, UniversalAppsNavBar, UpdateNotice, type AboutAppConfig } from '@unisim/sdk'
+import { DropRing, UniversalAppsNavBar, UpdateNotice, isInstalledApp, type AboutAppConfig } from '@unisim/sdk'
 // Generated — `npm run credits` after any dependency change. Never edit it by
 // hand: it is read off the installed tree, so a hand-kept list drifts from the
 // lockfile the first time anyone upgrades anything, and a credits list naming a
@@ -23,7 +23,9 @@ import Progress from './components/Progress'
 import ResultCard from './components/ResultCard'
 import MoreInfo from './components/MoreInfo'
 import StripsPreference from './components/StripsPreference'
+import UndoDelete from './components/UndoDelete'
 import { NAVIGATED, currentRoute, type Route } from './lib/route'
+import { hasUnsavedEdit } from './lib/unsaved'
 import { useEditorStore } from './stores/editorStore'
 import { useThemeStore } from './stores/themeStore'
 import { usePrefsStore } from './stores/prefsStore'
@@ -118,6 +120,7 @@ export default function App() {
   const checkSupport = useEditorStore((s) => s.checkSupport)
   const cut = useEditorStore((s) => s.cut)
   const removeSelected = useEditorStore((s) => s.removeSelected)
+  const undoDelete = useEditorStore((s) => s.undoDelete)
   const setPlaying = useEditorStore((s) => s.setPlaying)
   const playing = useEditorStore((s) => s.playing)
   const theme = useThemeStore((s) => s.effective)
@@ -129,6 +132,23 @@ export default function App() {
     void checkSupport()
   }, [checkSupport])
 
+  // Closing the tab is the end of an edit, so the browser asks first: while
+  // there is unsaved work, or an export is still running. A real browser only:
+  // an installed app's shell shows no question for this and would just refuse
+  // to close.
+  useEffect(() => {
+    if (isInstalledApp()) return
+    function onBeforeUnload(e: BeforeUnloadEvent) {
+      const { timeline, safeTimeline, status: now } = useEditorStore.getState()
+      if (now !== 'exporting' && !hasUnsavedEdit(timeline, safeTimeline)) return
+      e.preventDefault()
+      // Chromium still wants the legacy assignment to raise the prompt.
+      e.returnValue = ''
+    }
+    window.addEventListener('beforeunload', onBeforeUnload)
+    return () => window.removeEventListener('beforeunload', onBeforeUnload)
+  }, [])
+
   // The three keys every editor has. Deliberately ignored while the focus is in
   // a field, or typing "3" into the out-point box would delete a clip.
   useEffect(() => {
@@ -138,6 +158,15 @@ export default function App() {
       // sound with no visible cause.
       if (route !== 'editor') return
       const el = e.target as HTMLElement | null
+      // Ctrl+Z / ⌘Z puts a deleted clip back. A box being typed in keeps its
+      // own undo; a slider or a tick box has none, so it doesn't stop this.
+      if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'z') {
+        const typing = el?.isContentEditable || el?.matches?.('textarea, input:not([type=range], [type=checkbox], [type=radio], [type=file])')
+        if (typing || !useEditorStore.getState().deleted) return
+        e.preventDefault()
+        undoDelete()
+        return
+      }
       if (el && (/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName) || el.isContentEditable)) return
       // ⌘C / Ctrl+C is "copy" and ⌘⌫ is "delete a word" — neither may cut or
       // delete a clip on the way past.
@@ -158,7 +187,7 @@ export default function App() {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [cut, removeSelected, setPlaying, playing, route, status])
+  }, [cut, removeSelected, undoDelete, setPlaying, playing, route, status])
 
   const editing = clips > 0
 
@@ -306,6 +335,8 @@ export default function App() {
         </>
         )}
       </main>
+
+      <UndoDelete />
 
       <footer className="border-t border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
         <div className={`${CONTAINER} flex flex-row items-center gap-3 py-4 text-xs text-slate-500 sm:gap-4 dark:text-slate-400`}>
