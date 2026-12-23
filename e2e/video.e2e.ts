@@ -56,12 +56,16 @@ const ROTATED_BYTES = readFileSync(join(HERE, 'fixtures', 'rotated-90-noisy-320x
  */
 async function clickAppMenuItem(page: Page, name: RegExp) {
   const item = page.getByRole('menuitem', { name })
-  if (!(await item.isVisible().catch(() => false))) {
-    const trigger = page.locator('button[aria-haspopup="true"][aria-expanded]').first()
-    await trigger.evaluate((el: HTMLElement) => el.click())
-    await expect(item).toBeVisible()
-  }
-  await item.evaluate((el: HTMLElement) => el.click())
+  // Tried again as a whole: a menu still closing from the last click counts as
+  // visible, then is gone before the row can be pressed.
+  await expect(async () => {
+    if (!(await item.isVisible())) {
+      const trigger = page.locator('button[aria-haspopup="true"][aria-expanded]').first()
+      await trigger.evaluate((el: HTMLElement) => el.click())
+      await expect(item).toBeVisible({ timeout: 2_000 })
+    }
+    await item.evaluate((el: HTMLElement) => el.click(), undefined, { timeout: 2_000 })
+  }).toPass({ timeout: 20_000 })
 }
 
 /**
