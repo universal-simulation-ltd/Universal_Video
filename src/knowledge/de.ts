@@ -10,7 +10,7 @@ const articles: Article[] = [
 
 ## Der Container
 
-Der Container ist die Verpackung. Er enthält die Bildspur, die Tonspur und die Angaben, die beide im Takt halten, etwa wie lange jedes Einzelbild dauert und wo es in der Datei liegt. MP4, MOV und MKV sind Container. Die Dateiendung, zum Beispiel .mp4 oder .mov, verrät Ihnen in der Regel nur den Container und sonst nichts.
+Der Container ist die Verpackung. Er enthält die Bildspur, die Tonspur und die Angaben, die beide im Takt halten, etwa wie lange jedes Einzelbild dauert und wo es in der Datei liegt. MP4, MOV und MKV sind Container. Die Dateiendung, zum Beispiel .mp4 oder .mov, verrät dir in der Regel nur den Container und sonst nichts.
 
 ## Der Codec
 
@@ -27,14 +27,14 @@ Einige Dateien kann die App nicht öffnen:
 - **AVI und WMV**, die meist zusätzlich Codecs benötigen, die Browser nicht mitbringen.
 - **Fragmentiertes MP4**, eine Variante, die manche Bildschirmrekorder und Handy-Apps erzeugen.
 
-Lässt sich eine Datei nicht öffnen, nennt Ihnen die App den Grund, sobald Sie sie hinzufügen, statt mitten in der Arbeit abzubrechen.`,
+Lässt sich eine Datei nicht öffnen, nennt dir die App den Grund, sobald du sie hinzufügst, statt mitten in der Arbeit abzubrechen.`,
   },
   {
     id: 'resolution-bitrate-frame-rate',
     title: 'Auflösung, Bitrate und Bildrate',
     summary: 'Die drei Zahlen, die bestimmen, wie ein Video aussieht und wie groß es ist.',
     group: 'Grundlagen',
-    body: `Drei Zahlen beschreiben das meiste, was Sie über ein Video wissen müssen.
+    body: `Drei Zahlen beschreiben das meiste, was du über ein Video wissen musst.
 
 ## Auflösung
 
@@ -54,9 +54,9 @@ Bei gleicher Bitrate stehen einem größeren Bild weniger Bits pro Pixel zur Ver
 
 ## Wie Universal Video sie nutzt
 
-Sie wählen die Auflösung und eine von drei Qualitätsstufen: **Smaller** (am kleinsten), **Balanced** (ausgewogen) oder **Best** (beste Qualität). Nach einer Bitrate werden Sie nicht gefragt. Die App errechnet sie aus der Bildgröße und der Bildrate, sodass ein 4K-Clip bei gleicher Einstellung mehr Budget erhält als ein 720p-Clip. Die Bildrate richtet sich nach Ihrem Originalvideo.
+Du wählst die Auflösung und eine von drei Qualitätsstufen: **Smaller** (am kleinsten), **Balanced** (ausgewogen) oder **Best** (beste Qualität). Nach einer Bitrate wirst du nicht gefragt. Die App errechnet sie aus der Bildgröße und der Bildrate, sodass ein 4K-Clip bei gleicher Einstellung mehr Budget erhält als ein 720p-Clip. Die Bildrate richtet sich nach deinem Originalvideo.
 
-Die voraussichtliche Größe der fertigen Datei wird aus diesen Einstellungen berechnet und auf der Export-Schaltfläche angezeigt, bevor Sie sie drücken.`,
+Die voraussichtliche Größe der fertigen Datei wird aus diesen Einstellungen berechnet und auf der Export-Schaltfläche angezeigt, bevor du sie drückst.`,
   },
   {
     id: 'why-video-files-are-big',
@@ -72,45 +72,45 @@ Video-Codecs wie H.264 beruhen auf zwei Grundideen.
 - **Innerhalb eines Bildes** verwenden sie weniger Details dort, wo das Auge den Unterschied kaum bemerkt, etwa bei gleichmäßigem Himmel oder feinen Texturen.
 - **Zwischen den Bildern** speichern sie nur, was sich verändert hat. In den meisten Videos gleicht ein großer Teil jedes Bildes dem vorherigen, sodass sich ein Bild oft beschreiben lässt als „das vorige, mit diesen verschobenen Teilen“.
 
-Bilder, die vollständig gespeichert werden, heißen Schlüsselbilder. Die Bilder dazwischen hängen von ihnen ab. Deshalb muss ein Schnittprogramm ab einem Schlüsselbild dekodieren, selbst wenn Sie an einer Stelle dazwischen kürzen.
+Bilder, die vollständig gespeichert werden, heißen Schlüsselbilder. Die Bilder dazwischen hängen von ihnen ab. Deshalb muss ein Schnittprogramm ab einem Schlüsselbild dekodieren, selbst wenn du an einer Stelle dazwischen kürzt.
 
 ## Warum Neukodieren Dateien verkleinert
 
 Telefone und Kameras nehmen mit hoher Bitrate auf, um in Echtzeit mitzuhalten und viele Details zu bewahren. Eine Neukodierung mit niedrigerer Bitrate, kleinerer Auflösung oder beidem kann eine Datei oft um ein Mehrfaches verkleinern, und sie sieht auf dem Bildschirm eines Telefons oder Laptops trotzdem gut aus.
 
-Es bleibt aber immer ein Kompromiss. Bei jeder Kompression gehen Details endgültig verloren, und erneutes Komprimieren holt sie nicht zurück. Bewahren Sie das Original auf, wenn Sie später vielleicht die volle Qualität brauchen.
+Es bleibt aber immer ein Kompromiss. Bei jeder Kompression gehen Details endgültig verloren, und erneutes Komprimieren holt sie nicht zurück. Bewahre das Original auf, wenn du später vielleicht die volle Qualität brauchst.
 
 ## Wenn eine Datei größer wird
 
-Neukodieren verkleinert eine Datei nicht immer. War das Original bereits stark komprimiert und wählen Sie eine höhere Auflösung oder die Stufe **Best**, kann die neue Datei größer ausfallen. Universal Video zeigt die voraussichtliche Größe vor dem Export an, sodass Sie das sehen, bevor Sie sich festlegen.`,
+Neukodieren verkleinert eine Datei nicht immer. War das Original bereits stark komprimiert und wählst du eine höhere Auflösung oder die Stufe **Best**, kann die neue Datei größer ausfallen. Universal Video zeigt die voraussichtliche Größe vor dem Export an, sodass du das siehst, bevor du dich festlegst.`,
   },
   {
     id: 'where-the-work-happens',
-    title: 'Wo Ihr Video verarbeitet wird',
-    summary: 'Jeder Schritt geschieht in Ihrem Browser, auf Ihrem Gerät.',
+    title: 'Wo dein Video verarbeitet wird',
+    summary: 'Jeder Schritt geschieht in deinem Browser, auf deinem Gerät.',
     group: 'So funktioniert es',
-    body: `Universal Video erledigt seine gesamte Arbeit in dem Browser-Tab, den Sie gerade verwenden. Ihr Video wird auf Ihrem eigenen Gerät geöffnet, dekodiert, geschnitten und neu kodiert, und die fertige Datei wird direkt dort gespeichert.
+    body: `Universal Video erledigt seine gesamte Arbeit in dem Browser-Tab, den du gerade verwendest. Dein Video wird auf deinem eigenen Gerät geöffnet, dekodiert, geschnitten und neu kodiert, und die fertige Datei wird direkt dort gespeichert.
 
 ## Wie das möglich ist
 
 Moderne Browser haben Video-Encoder und -Decoder eingebaut, dieselben, die sie auch für Videoanrufe nutzen. Eine Browserfunktion namens WebCodecs erlaubt einer Webseite, sie direkt zu verwenden. Universal Video nutzt diese eingebauten Codecs für Bild und Ton und eigenen Open-Source-Code, um die MP4-Datei drumherum zu lesen und zu schreiben.
 
-Da die Codecs bereits Teil Ihres Browsers sind, gibt es vor dem Start keinen großen Download, und Sie müssen nichts installieren.
+Da die Codecs bereits Teil deines Browsers sind, gibt es vor dem Start keinen großen Download, und du musst nichts installieren.
 
 ## Was das praktisch bedeutet
 
-- **Kein Hochladen, keine Warteschlange.** Nichts muss zu einem Server und zurück, daher hängt die Dauer eines Exports von Ihrem eigenen Gerät ab.
-- **Keine Größenbeschränkung von unserer Seite.** Die Grenze ist der Arbeitsspeicher Ihres Geräts. Der Artikel über große Dateien erklärt, wie das funktioniert.
-- **Es funktioniert offline.** Sobald die App geladen ist, können Sie die Internetverbindung trennen und trotzdem ein Video kürzen, schneiden, zusammenfügen und exportieren. Das ist auch der einfachste Weg, sich zu vergewissern, dass nichts irgendwohin gesendet wird.
+- **Kein Hochladen, keine Warteschlange.** Nichts muss zu einem Server und zurück, daher hängt die Dauer eines Exports von deinem eigenen Gerät ab.
+- **Keine Größenbeschränkung von unserer Seite.** Die Grenze ist der Arbeitsspeicher deines Geräts. Der Artikel über große Dateien erklärt, wie das funktioniert.
+- **Es funktioniert offline.** Sobald die App geladen ist, kannst du die Internetverbindung trennen und trotzdem ein Video kürzen, schneiden, zusammenfügen und exportieren. Das ist auch der einfachste Weg, sich zu vergewissern, dass nichts irgendwohin gesendet wird.
 
 ## Welche Browser funktionieren
 
-Universal Video ist in Chrome und Edge auf dem Computer getestet. Safari ab Version 16.4 enthält WebCodecs und könnte funktionieren, wurde dort aber nicht getestet. Firefox bietet derzeit nicht den H.264-Encoder, den die App braucht. Die App weist Sie deshalb gleich beim Öffnen darauf hin und nicht erst nach langem Warten.
+Universal Video ist in Chrome und Edge auf dem Computer getestet. Safari ab Version 16.4 enthält WebCodecs und könnte funktionieren, wurde dort aber nicht getestet. Firefox bietet derzeit nicht den H.264-Encoder, den die App braucht. Die App weist dich deshalb gleich beim Öffnen darauf hin und nicht erst nach langem Warten.
 
 ## Gut zu wissen
 
-- Die Videos, die Sie hinzufügen, werden vom Browser-Tab gehalten. Wenn Sie den Tab neu laden oder schließen, ist Ihr Schnitt verloren. Exportieren Sie also vorher.
-- Während eines Exports beruht die Restzeit auf der tatsächlichen Kodiergeschwindigkeit Ihres Geräts und wird daher im Verlauf immer genauer.
+- Die Videos, die du hinzufügst, werden vom Browser-Tab gehalten. Wenn du den Tab neu lädst oder schließt, ist dein Schnitt verloren. Exportiere also vorher.
+- Während eines Exports beruht die Restzeit auf der tatsächlichen Kodiergeschwindigkeit deines Geräts und wird daher im Verlauf immer genauer.
 - Eine kleinere Ausgabeauflösung lässt sich schneller kodieren und braucht weniger Speicherplatz.`,
   },
   {
@@ -122,7 +122,7 @@ Universal Video ist in Chrome und Edge auf dem Computer getestet. Safari ab Vers
 
 ## Bildrahmen
 
-Der Bildrahmen ist das Format, in dem das fertige Video geschrieben wird. Sie können die Originalgröße beibehalten, 1920×1080 (Querformat), 1080×1920 (Hochformat) oder 1080×1080 (quadratisch) wählen oder eine eigene Größe eingeben.
+Der Bildrahmen ist das Format, in dem das fertige Video geschrieben wird. Du kannst die Originalgröße beibehalten, 1920×1080 (Querformat), 1080×1920 (Hochformat) oder 1080×1080 (quadratisch) wählen oder eine eigene Größe eingeben.
 
 Hat ein Clip ein anderes Format als der Rahmen, wird er zentriert und der Rest schwarz aufgefüllt. Es wird nie etwas abgeschnitten: Ein hochkant aufgenommener Clip in einem Querformat-Rahmen behält sein ganzes Bild und bekommt links und rechts einen schwarzen Balken. Die Vorschau zeigt genau, was herauskommt.
 
@@ -130,7 +130,7 @@ Beide Seiten haben immer eine gerade Pixelzahl, weil H.264 in Blöcken arbeitet 
 
 ## Auflösung
 
-Behalten Sie die Originalgröße bei oder begrenzen Sie sie auf 4K, 1440p, 1080p, 720p oder 480p. Die Zahl bezeichnet die kürzere Seite, ein auf 1080p begrenzter Hochformat-Clip ist also 1080 Pixel breit. Ein Video, das bereits kleiner als die Grenze ist, behält seine Größe und wird nicht vergrößert.
+Behalte die Originalgröße bei oder begrenze sie auf 4K, 1440p, 1080p, 720p oder 480p. Die Zahl bezeichnet die kürzere Seite, ein auf 1080p begrenzter Hochformat-Clip ist also 1080 Pixel breit. Ein Video, das bereits kleiner als die Grenze ist, behält seine Größe und wird nicht vergrößert.
 
 ## Qualität
 
@@ -140,24 +140,24 @@ Behalten Sie die Originalgröße bei oder begrenzen Sie sie auf 4K, 1440p, 1080p
 
 ## Ton
 
-Behalten Sie den Ton und wählen Sie seine Bitrate (96, 128, 192 oder 256 kbit/s), oder schalten Sie ihn ab, um ein stummes und damit kleineres Video zu erzeugen.
+Behalte den Ton und wähle seine Bitrate (96, 128, 192 oder 256 kbit/s), oder schalte ihn ab, um ein stummes und damit kleineres Video zu erzeugen.
 
 ## Ein Video oder einzelne Dateien
 
-Wenn Sie Ihr Video in Stücke geschnitten haben, können Sie es als ein Video oder als einzelne Dateien (**Separate files**) exportieren. Dann wird jedes Stück als eigene MP4-Datei geschrieben, und alle kommen zusammen in einer einzigen ZIP-Datei an, so nummeriert, dass sie sich in der Reihenfolge Ihrer Schnitte sortieren. In Chrome und Edge werden Sie zuerst gefragt, wo die ZIP-Datei gespeichert werden soll, und jedes Stück wird hineingeschrieben, sobald es fertig ist.
+Wenn du dein Video in Stücke geschnitten hast, kannst du es als ein Video oder als einzelne Dateien (**Separate files**) exportieren. Dann wird jedes Stück als eigene MP4-Datei geschrieben, und alle kommen zusammen in einer einzigen ZIP-Datei an, so nummeriert, dass sie sich in der Reihenfolge deiner Schnitte sortieren. In Chrome und Edge wirst du zuerst gefragt, wo die ZIP-Datei gespeichert werden soll, und jedes Stück wird hineingeschrieben, sobald es fertig ist.
 
 Einzelne Dateien sind nicht verfügbar, wenn Clips auf mehreren Spuren übereinanderliegen, denn zwei gleichzeitig laufende Clips lassen sich nicht auf je eine Datei aufteilen.
 
 ## Vor dem Export
 
-Die voraussichtliche Dateigröße steht auf der Export-Schaltfläche. Passt der Export nicht in den Arbeitsspeicher Ihres Geräts, sagt Ihnen die App das vor dem Start und schlägt eine Einstellung vor, die passen würde.`,
+Die voraussichtliche Dateigröße steht auf der Export-Schaltfläche. Passt der Export nicht in den Arbeitsspeicher deines Geräts, sagt dir die App das vor dem Start und schlägt eine Einstellung vor, die passen würde.`,
   },
   {
     id: 'big-files',
     title: 'Große Dateien und die Speichergrenze',
     summary: 'Warum die Größe des Ergebnisses mehr zählt als die des Originals.',
     group: 'So funktioniert es',
-    body: `Da Universal Video in Ihrem Browser arbeitet, ist es durch den Arbeitsspeicher begrenzt, den der Browser nutzen darf. Ein Upload-Limit gibt es nicht, weil es keinen Upload gibt, eine Obergrenze aber trotzdem.
+    body: `Da Universal Video in deinem Browser arbeitet, ist es durch den Arbeitsspeicher begrenzt, den der Browser nutzen darf. Ein Upload-Limit gibt es nicht, weil es keinen Upload gibt, eine Obergrenze aber trotzdem.
 
 ## Was den Speicher belegt
 
@@ -165,51 +165,51 @@ Jeder Clip auf der Zeitleiste wird vollständig in den Arbeitsspeicher gelesen, 
 
 ## Das Ergebnis zählt
 
-Die Obergrenze liegt auf einem Computer bei ungefähr einem Gigabyte fertigem Video, auf einem Telefon darunter. Am wichtigsten ist die Größe der Datei, die Sie erzeugen, nicht die der Ausgangsdatei. Ein 2-GB-Video auf 300 MB zu verkleinern kann problemlos klappen, ein 400-MB-Video in eine 5-GB-Datei zu verwandeln dagegen nicht.
+Die Obergrenze liegt auf einem Computer bei ungefähr einem Gigabyte fertigem Video, auf einem Telefon darunter. Am wichtigsten ist die Größe der Datei, die du erzeugst, nicht die der Ausgangsdatei. Ein 2-GB-Video auf 300 MB zu verkleinern kann problemlos klappen, ein 400-MB-Video in eine 5-GB-Datei zu verwandeln dagegen nicht.
 
 ## Vorher abgelehnt, nicht hinterher
 
 Geht einem Browser-Tab der Speicher aus, schließt er sich meist einfach, ohne dass noch etwas gespeichert werden kann. Deshalb prüft die App vorher:
 
-1. Wenn Sie ein Video hinzufügen, liest sie nur den kleinen Teil der Datei, der es beschreibt. So ist selbst eine sehr große Datei fast sofort erfasst.
-2. Sie berechnet die voraussichtliche Größe des Ergebnisses aus Ihren Einstellungen.
-3. Würde das nicht passen, sagt sie es Ihnen vor dem Start und bietet eine kleinere Einstellung an, die passt.
+1. Wenn du ein Video hinzufügst, liest sie nur den kleinen Teil der Datei, der es beschreibt. So ist selbst eine sehr große Datei fast sofort erfasst.
+2. Sie berechnet die voraussichtliche Größe des Ergebnisses aus deinen Einstellungen.
+3. Würde das nicht passen, sagt sie es dir vor dem Start und bietet eine kleinere Einstellung an, die passt.
 
-Während des Exports sehen Sie, wie viele Bilder fertig sind, wie groß die Datei bisher im Vergleich zur Vorhersage ist und wie lange es noch dauert.
+Während des Exports siehst du, wie viele Bilder fertig sind, wie groß die Datei bisher im Vergleich zur Vorhersage ist und wie lange es noch dauert.
 
 ## Die Grenze umgehen
 
-- Senken Sie die Auflösung oder wählen Sie eine kleinere Qualitätsstufe.
-- Exportieren Sie in Stücken. In Chrome und Edge werden einzelne Dateien (**Separate files**) nacheinander in eine ZIP-Datei auf Ihrem Datenträger geschrieben. So muss immer nur ein Stück in den Speicher passen, und die Gesamtlänge ist unbegrenzt.
-- Schließen Sie vor einem großen Export andere speicherhungrige Tabs und Programme.`,
+- Senke die Auflösung oder wähle eine kleinere Qualitätsstufe.
+- Exportiere in Stücken. In Chrome und Edge werden einzelne Dateien (**Separate files**) nacheinander in eine ZIP-Datei auf deinem Datenträger geschrieben. So muss immer nur ein Stück in den Speicher passen, und die Gesamtlänge ist unbegrenzt.
+- Schließe vor einem großen Export andere speicherhungrige Tabs und Programme.`,
   },
   {
     id: 'what-leaves-your-device',
-    title: 'Was Ihr Gerät verlässt',
-    summary: 'Ihr Video niemals. Hier ist die kurze Liste dessen, was es tut.',
+    title: 'Was dein Gerät verlässt',
+    summary: 'Dein Video niemals. Hier ist die kurze Liste dessen, was es doch verlässt.',
     group: 'Datenschutz und Sicherheit',
-    body: `Ihr Video wird nie hochgeladen. Es wird von Ihrem eigenen Browser geöffnet, geschnitten und exportiert, und die App hat keine Funktion, die es irgendwohin sendet. Es gibt auch keine Ausweichlösung, die große Dateien an einen Server schickt.
+    body: `Dein Video wird nie hochgeladen. Es wird von deinem eigenen Browser geöffnet, geschnitten und exportiert, und die App hat keine Funktion, die es irgendwohin sendet. Es gibt auch keine Ausweichlösung, die große Dateien an einen Server schickt.
 
 ## Wofür die App das Internet nutzt
 
-Einige kleine Dinge laufen über das Internet, und keines davon enthält Ihr Video oder Angaben darüber.
+Einige kleine Dinge laufen über das Internet, und keines davon enthält dein Video oder Angaben darüber.
 
 - **Das Laden der App** sowie die Hinweise, was sich mit jedem Update geändert hat.
-- **Das Beispielvideo**, wenn Sie es ausprobieren möchten. Das ist ein Download zu Ihnen, kein Upload von Ihnen.
-- **Die Anmeldung mit einer Universal ID**, nur wenn Sie es wünschen. Nichts in Universal Video setzt ein Konto voraus.
-- **Eine anonyme Zählung der täglichen Öffnungen**: Beim ersten Öffnen der App an jedem Tag, nach Ihrem ersten Klick oder Tastendruck, sendet sie den Namen der App und die Art der Plattform („web“). Keine Kennung, kein Konto und nichts darüber, was Sie tun. Eine Markierung „heute schon gezählt“ bleibt auf diesem Gerät und wird nie gesendet.
+- **Das Beispielvideo**, wenn du es ausprobieren möchtest. Das ist ein Download zu dir, kein Upload von dir.
+- **Die Anmeldung mit einer Universal ID**, nur wenn du es möchtest. Nichts in Universal Video setzt ein Konto voraus.
+- **Eine anonyme Zählung der täglichen Öffnungen**: Beim ersten Öffnen der App an jedem Tag, nach deinem ersten Klick oder Tastendruck, sendet sie den Namen der App und die Art der Plattform („web“). Keine Kennung, kein Konto und nichts darüber, was du tust. Eine Markierung „heute schon gezählt“ bleibt auf diesem Gerät und wird nie gesendet.
 
 Es gibt keine Analysewerkzeuge von Drittanbietern, keine Werbung und keine Tracking-Skripte.
 
 ## Zuletzt verwendete Dateien
 
-Damit Sie dort weitermachen können, wo Sie aufgehört haben, speichert die App Ihre zuletzt geöffneten Videos im Speicher Ihres Browsers auf diesem Gerät. Sie behält höchstens vier, nie eine einzelne Datei über 100 MB und insgesamt nicht mehr als 250 MB. Größere Videos werden geöffnet, aber nicht gemerkt.
+Damit du dort weitermachen kannst, wo du aufgehört hast, speichert die App deine zuletzt geöffneten Videos im Speicher deines Browsers auf diesem Gerät. Sie behält höchstens vier, nie eine einzelne Datei über 100 MB und insgesamt nicht mehr als 250 MB. Größere Videos werden geöffnet, aber nicht gemerkt.
 
-Diese Kopien verlassen Ihr Gerät nie. Sie können jede davon mit dem Kreuz daneben aus der Liste entfernen, und wenn Sie die Browserdaten für diese Website löschen, verschwinden alle.
+Diese Kopien verlassen dein Gerät nie. Du kannst jede davon mit dem Kreuz daneben aus der Liste entfernen, und wenn du die Browserdaten für diese Website löschst, verschwinden alle.
 
 ## Selbst überprüfen
 
-Laden Sie die App, schalten Sie das WLAN aus und bearbeiten Sie ein Video. Kürzen, Schneiden, Zusammenfügen und Exportieren funktionieren weiterhin, denn nichts davon geschah anderswo.`,
+Lade die App, schalte das WLAN aus und bearbeite ein Video. Kürzen, Schneiden, Zusammenfügen und Exportieren funktionieren weiterhin, denn nichts davon geschah anderswo.`,
   },
 ]
 
