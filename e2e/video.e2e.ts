@@ -1860,6 +1860,73 @@ test.describe('Universal Video', () => {
     await page.getByRole('button', { name: 'Start again' }).click()
     expect(await triesToLeave()).toBe(false)
   })
+
+  test('an edit cut short by a reload is offered back, in the same tab only', async ({ page, context }) => {
+    page.on('dialog', (dialog) => void dialog.accept())
+    const offer = (p: Page) => p.getByRole('status').filter({ hasText: 'unfinished edit' })
+    const keptIn = (store: string) =>
+      page.evaluate(
+        (name) =>
+          new Promise<number>((resolve) => {
+            const open = indexedDB.open('universal-video-unfinished')
+            open.onsuccess = () => {
+              const count = open.result.transaction(name).objectStore(name).count()
+              count.onsuccess = () => { open.result.close(); resolve(count.result) }
+            }
+          }),
+        store,
+      )
+
+    await page.goto('/')
+    await drop(page, 'clip.mp4', FIXTURE_BYTES)
+    await page.locator('[data-testid=clip]').click()
+    await page.getByLabel('Out point').fill('1')
+    await expect.poll(() => keptIn('files')).toBe(1)
+    // More edits are kept without writing the video again.
+    await page.getByLabel('Out point').fill('1.5')
+    await page.waitForTimeout(2500)
+    expect(await keptIn('files')).toBe(1)
+
+    const other = await context.newPage()
+    await other.goto('/')
+    await other.waitForTimeout(1500)
+    await expect(offer(other)).toHaveCount(0)
+
+    await page.reload()
+    await offer(page).getByRole('button', { name: 'Restore' }).click()
+    await expect(page.locator('[data-testid=clip]')).toHaveAttribute('data-out', '1.500')
+    await expect(offer(page)).toHaveCount(0)
+
+    // Still unsaved, so a second reload offers it again, from the same one file.
+    await page.waitForTimeout(1500)
+    expect(await keptIn('files')).toBe(1)
+    await page.reload()
+    await offer(page).getByRole('button', { name: 'Restore' }).click()
+
+    // The restored video is a real one: it exports, and then nothing is kept.
+    await page.getByRole('button', { name: /Export this video/ }).click()
+    await expect(page.getByRole('button', { name: /^Save / })).toBeVisible({ timeout: 60_000 })
+    await expect.poll(() => keptIn('files')).toBe(0)
+    await page.reload()
+    await page.waitForTimeout(1500)
+    await expect(offer(page)).toHaveCount(0)
+  })
+
+  test('an unfinished edit that is discarded is gone', async ({ page }) => {
+    page.on('dialog', (dialog) => void dialog.accept())
+    const offer = page.getByRole('status').filter({ hasText: 'unfinished edit' })
+    await page.goto('/')
+    await drop(page, 'clip.mp4', FIXTURE_BYTES)
+    await page.locator('[data-testid=clip]').click()
+    await page.getByLabel('Out point').fill('1')
+    await page.waitForTimeout(2500)
+    await page.reload()
+    await offer.getByRole('button', { name: 'Discard' }).click()
+    await expect(offer).toHaveCount(0)
+    await page.reload()
+    await page.waitForTimeout(1500)
+    await expect(offer).toHaveCount(0)
+  })
 })
 
 /**

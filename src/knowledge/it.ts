@@ -109,7 +109,7 @@ Universal Video è testato su Chrome ed Edge da computer. Safari 16.4 e versioni
 
 ## Buono a sapersi
 
-- I video che aggiungi sono tenuti dalla scheda del browser. Ricaricare o chiudere la scheda chiude il tuo montaggio, quindi esporta prima di farlo.
+- I video che aggiungi sono tenuti dalla scheda del browser. Chiudere la scheda chiude il tuo montaggio, quindi esporta prima. Dopo un ricaricamento o un blocco, la stessa scheda ti propone di riprendere il montaggio, a meno che i suoi video superino 1 GB in totale.
 - Durante un’esportazione, il tempo rimanente si basa sulla velocità reale con cui il tuo dispositivo sta codificando, quindi diventa più preciso man mano che procede.
 - Una risoluzione di uscita più piccola si codifica più in fretta, oltre a occupare meno spazio.`,
   },

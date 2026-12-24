@@ -67,6 +67,7 @@ import { batchProgress, secondsRemaining } from '../lib/eta'
 import { deleteRecent, getRecent, listRecents, saveRecent, type RecentMeta } from '../lib/recents'
 import { readRotation } from '../lib/strips/rotation'
 import { sameClips } from '../lib/unsaved'
+import type { UnfinishedEdit } from '../lib/unfinished'
 
 /**
  * The editor IS the app.
@@ -247,6 +248,12 @@ interface EditorState {
 
   checkSupport(): Promise<void>
   addFiles(files: File[], placement?: Placement): Promise<void>
+  /**
+   * Put back an edit a crash cut short, still unsaved. `take` claims it once
+   * its files have opened; nothing changes if that answers false, or if
+   * something else has been opened meanwhile.
+   */
+  restoreEdit(edit: UnfinishedEdit, files: Record<SourceId, File>, take: () => Promise<boolean>): Promise<void>
 
   select(clipId: ClipId | null): void
   seek(sec: number): void
@@ -460,28 +467,10 @@ export const useEditorStore = create<EditorState>((set, get) => {
           let fps: number | undefined
 
           if (isVideo) {
-            const probe = await probeVideoFile(file)
-            // The size it is SHOWN at. A phone held upright codes landscape
-            // frames plus a quarter turn (see `lib/strips/rotation.ts`); the
-            // player shows it upright, so the movie's frame, the label and the
-            // export all go by the turned shape.
-            const turn = await readRotation(file, probe.tracks.find((t) => t.kind === 'video')?.id)
-            const sideways = turn === 90 || turn === 270
-            const shown = { width: sideways ? probe.height : probe.width, height: sideways ? probe.width : probe.height }
+            const { probe, shown, asset } = await readVideo(file)
             source = describeSource(id, 'video', file.name, probe.duration, shown.width, shown.height, probe.hasAudio)
             fps = probe.fps
-            assets[id] = {
-              file,
-              url,
-              probe: {
-                width: shown.width,
-                height: shown.height,
-                duration: probe.duration,
-                fps: probe.fps,
-                hasAudio: probe.hasAudio,
-                rates: sourceBitrates(probe.tracks),
-              },
-            }
+            assets[id] = { file, url, probe: asset }
             remember.push({
               file,
               probe: { durationSec: probe.duration, width: shown.width, height: shown.height },
@@ -528,6 +517,25 @@ export const useEditorStore = create<EditorState>((set, get) => {
         }
         if (changed) await get().loadRecents()
       })()
+    },
+
+    restoreEdit: async (edit, files, take) => {
+      const assets: Record<SourceId, SourceAsset> = {}
+      const letGo = () => Object.values(assets).forEach((a) => URL.revokeObjectURL(a.url))
+      set({ error: null })
+      try {
+        for (const { id, kind } of edit.timeline.sources) {
+          assets[id] = { file: files[id], url: URL.createObjectURL(files[id]), probe: null }
+          if (kind === 'video') assets[id].probe = (await readVideo(files[id])).asset
+        }
+        if (get().status !== 'empty' || !(await take())) return letGo()
+      } catch (err) {
+        letGo()
+        set({ error: err instanceof Error ? err.message : 'That edit couldn’t be restored.' })
+        return
+      }
+      set({ assets, settings: edit.settings, frame: edit.frame, mode: edit.mode, safeTimeline: null })
+      reflow(edit.timeline, { status: 'editing', selectedClipId: null })
     },
 
     select: (clipId) => set({ selectedClipId: clipId }),
@@ -943,6 +951,27 @@ export const selectFrameHeight = (s: EditorState) => outputFrame(s.timeline, s.s
 export const selectPictureWidth = (s: EditorState) => {
   const { width, height } = outputFrame(s.timeline, s.settings)
   return pictureWidth(height > 0 ? width / height : 0)
+}
+
+/**
+ * A video's header, and the size it is SHOWN at. A phone held upright codes
+ * landscape frames plus a quarter turn (see `lib/strips/rotation.ts`); the
+ * player shows it upright, so the movie's frame, the label and the export all
+ * go by the turned shape.
+ */
+async function readVideo(file: File) {
+  const probe = await probeVideoFile(file)
+  const turn = await readRotation(file, probe.tracks.find((t) => t.kind === 'video')?.id)
+  const sideways = turn === 90 || turn === 270
+  const shown = { width: sideways ? probe.height : probe.width, height: sideways ? probe.width : probe.height }
+  const asset: NonNullable<SourceAsset['probe']> = {
+    ...shown,
+    duration: probe.duration,
+    fps: probe.fps,
+    hasAudio: probe.hasAudio,
+    rates: sourceBitrates(probe.tracks),
+  }
+  return { probe, shown, asset }
 }
 
 /**

@@ -109,7 +109,7 @@ Universal Video, bilgisayarda Chrome ve Edge üzerinde test edilmiştir. Safari 
 
 ## Bilmekte yarar var
 
-- Eklediğiniz videolar tarayıcı sekmesinde tutulur. Sekmeyi yenilemek ya da kapatmak düzenlemenizi sona erdirir; bu nedenle bunlardan önce dışa aktarın.
+- Eklediğiniz videolar tarayıcı sekmesinde tutulur. Sekmeyi kapatmak düzenlemenizi sona erdirir; bu nedenle önce dışa aktarın. Yenileme ya da çökme sonrasında, videoları toplamda 1 GB’ı aşmıyorsa aynı sekme düzenlemenizi size geri sunar.
 - Dışa aktarma sırasında kalan süre, cihazınızın gerçekte ne hızda kodladığına göre hesaplanır; bu yüzden ilerledikçe daha doğru hâle gelir.
 - Daha küçük bir çıkış çözünürlüğü hem daha az yer kaplar hem de daha hızlı kodlanır.`,
   },

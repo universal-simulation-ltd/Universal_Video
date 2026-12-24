@@ -109,7 +109,7 @@ Universal Video ist in Chrome und Edge auf dem Computer getestet. Safari ab Vers
 
 ## Gut zu wissen
 
-- Die Videos, die du hinzufügst, werden vom Browser-Tab gehalten. Wenn du den Tab neu lädst oder schließt, ist dein Schnitt verloren. Exportiere also vorher.
+- Die Videos, die du hinzufügst, werden vom Browser-Tab gehalten. Wenn du den Tab schließt, ist dein Schnitt verloren. Exportiere also vorher. Nach dem Neuladen oder einem Absturz bietet dir derselbe Tab deinen Schnitt wieder an, außer seine Videos sind zusammen größer als 1 GB.
 - Während eines Exports beruht die Restzeit auf der tatsächlichen Kodiergeschwindigkeit deines Geräts und wird daher im Verlauf immer genauer.
 - Eine kleinere Ausgabeauflösung lässt sich schneller kodieren und braucht weniger Speicherplatz.`,
   },

@@ -41,6 +41,12 @@ on using IndexedDB — storage inside your own browser — see
 [`src/lib/recents.ts`](src/lib/recents.ts). Clearing your browser data deletes
 it. Nobody else can read it, including us.
 
+**An edit you haven't exported is kept there too**, with the videos in it, so a
+crash or a reload doesn't lose it. Only the tab it was made in is offered it. It
+is deleted when you export or discard it; once its tab is closed, it is deleted
+the next time Video is opened after a day. Edits with more than 1 GB of video
+are not kept. See [`src/lib/unfinished.ts`](src/lib/unfinished.ts).
+
 ---
 
 ## What the app talks to a server for, even though your video doesn't

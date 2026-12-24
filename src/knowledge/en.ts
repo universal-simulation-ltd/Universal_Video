@@ -109,7 +109,7 @@ Universal Video is tested in Chrome and Edge on a computer. Safari 16.4 and late
 
 ## Good to know
 
-- The videos you add are held by the browser tab. Reloading or closing the tab ends your edit, so export before you do either.
+- The videos you add are held by the browser tab. Closing the tab ends your edit, so export first. After a reload or a crash, the same tab offers your edit back, unless its videos come to more than 1 GB.
 - While an export runs, the time remaining is based on how fast your own device is actually encoding, so it becomes more accurate as it goes.
 - A smaller output resolution is quicker to encode as well as smaller to store.`,
   },

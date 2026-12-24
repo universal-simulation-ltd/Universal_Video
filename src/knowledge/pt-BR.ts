@@ -109,7 +109,7 @@ O Universal Video é testado no Chrome e no Edge em computador. O Safari 16.4 ou
 
 ## Bom saber
 
-- Os vídeos que você adiciona ficam guardados na aba do navegador. Recarregar ou fechar a aba encerra a sua edição, então exporte antes de fazer isso.
+- Os vídeos que você adiciona ficam guardados na aba do navegador. Fechar a aba encerra a sua edição, então exporte antes. Depois de recarregar a página ou de um travamento, a mesma aba oferece a edição de volta, a menos que os vídeos somem mais de 1 GB.
 - Durante uma exportação, o tempo restante é calculado pela velocidade real com que o seu aparelho está codificando, então ele fica mais preciso conforme avança.
 - Uma resolução de saída menor é mais rápida de codificar, além de ocupar menos espaço.`,
   },

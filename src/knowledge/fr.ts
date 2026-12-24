@@ -109,7 +109,7 @@ Universal Video est testé dans Chrome et Edge sur ordinateur. Safari 16.4 et le
 
 ## Bon à savoir
 
-- Les vidéos que vous ajoutez sont conservées par l’onglet du navigateur. Actualiser ou fermer l’onglet met fin à votre montage : exportez avant de le faire.
+- Les vidéos que vous ajoutez sont conservées par l’onglet du navigateur. Fermer l’onglet met fin à votre montage : exportez avant. Après une actualisation ou un plantage, le même onglet vous propose de retrouver votre montage, sauf si ses vidéos dépassent 1 Go au total.
 - Pendant une exportation, le temps restant est calculé d’après la vitesse réelle d’encodage de votre appareil, et il devient donc plus précis au fil de l’avancement.
 - Une résolution de sortie plus petite est plus rapide à encoder, en plus d’être plus légère.`,
   },

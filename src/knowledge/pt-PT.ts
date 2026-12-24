@@ -109,7 +109,7 @@ O Universal Video é testado no Chrome e no Edge em computador. O Safari 16.4 ou
 
 ## Convém saber
 
-- Os vídeos que adiciona ficam guardados no separador do browser. Recarregar ou fechar o separador termina a sua edição, por isso exporte antes de o fazer.
+- Os vídeos que adiciona ficam guardados no separador do browser. Fechar o separador termina a sua edição, por isso exporte antes. Depois de recarregar a página ou de uma falha, o mesmo separador propõe-lhe recuperar a edição, a menos que os vídeos somem mais de 1 GB.
 - Durante uma exportação, o tempo restante baseia-se na velocidade real a que o seu dispositivo está a codificar, por isso torna-se mais preciso à medida que avança.
 - Uma resolução de saída mais pequena é mais rápida de codificar, além de ocupar menos espaço.`,
   },

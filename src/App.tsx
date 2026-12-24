@@ -16,6 +16,7 @@ import Landing from './components/Landing'
 import SourceBin from './components/SourceBin'
 import Player from './components/Player'
 import Toolbar from './components/Toolbar'
+import UnfinishedEdit from './components/UnfinishedEdit'
 import TimelineView from './components/TimelineView'
 import Inspector from './components/Inspector'
 import ExportPanel from './components/ExportPanel'
@@ -257,6 +258,7 @@ export default function App() {
       <div className={`${CONTAINER} pt-4 empty:hidden`}>
         <UpdateNotice />
       </div>
+      <UnfinishedEdit className={CONTAINER} />
 
       {/* The front door is CENTRED in what is left of the window, the way
           Universal PDF's is: it is one card and a drawing, and pinned to the

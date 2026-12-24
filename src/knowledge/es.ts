@@ -109,7 +109,7 @@ Universal Video está probado en Chrome y Edge en ordenador. Safari 16.4 y versi
 
 ## Conviene saber
 
-- Los vídeos que añades los mantiene la pestaña del navegador. Recargar o cerrar la pestaña pone fin a tu edición, así que exporta antes de hacerlo.
+- Los vídeos que añades los mantiene la pestaña del navegador. Cerrar la pestaña pone fin a tu edición, así que exporta antes. Tras una recarga o un fallo, la misma pestaña te ofrece recuperar la edición, salvo que los vídeos sumen más de 1 GB.
 - Durante una exportación, el tiempo restante se calcula según la velocidad real a la que codifica tu dispositivo, por lo que se vuelve más preciso a medida que avanza.
 - Una resolución de salida menor se codifica más rápido, además de ocupar menos.`,
   },
