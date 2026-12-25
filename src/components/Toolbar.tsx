@@ -15,6 +15,10 @@ export default function Toolbar() {
   const selectedClipId = useEditorStore((s) => s.selectedClipId)
   const cut = useEditorStore((s) => s.cut)
   const removeSelected = useEditorStore((s) => s.removeSelected)
+  const undo = useEditorStore((s) => s.undo)
+  const redo = useEditorStore((s) => s.redo)
+  const canUndo = useEditorStore((s) => s.past.length > 0)
+  const canRedo = useEditorStore((s) => s.future.length > 0)
   const zoomFactor = useEditorStore((s) => s.zoomFactor)
   const maxZoom = useEditorStore(selectMaxZoom)
   const zoom = useEditorStore((s) => s.zoom)
@@ -71,6 +75,12 @@ export default function Toolbar() {
       </Action>
       <Action onClick={removeSelected} disabled={busy || !selectedClipId} danger>
         Delete clip
+      </Action>
+      <Action onClick={undo} disabled={busy || !canUndo} keyShortcut="Control+Z Meta+Z">
+        Undo
+      </Action>
+      <Action onClick={redo} disabled={busy || !canRedo} keyShortcut="Control+Shift+Z Meta+Shift+Z">
+        Redo
       </Action>
 
       <span className="mx-1 h-5 w-px bg-slate-200 dark:bg-slate-700" />

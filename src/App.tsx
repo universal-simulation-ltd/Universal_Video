@@ -122,7 +122,8 @@ export default function App() {
   const checkSupport = useEditorStore((s) => s.checkSupport)
   const cut = useEditorStore((s) => s.cut)
   const removeSelected = useEditorStore((s) => s.removeSelected)
-  const undoDelete = useEditorStore((s) => s.undoDelete)
+  const undo = useEditorStore((s) => s.undo)
+  const redo = useEditorStore((s) => s.redo)
   const setPlaying = useEditorStore((s) => s.setPlaying)
   const playing = useEditorStore((s) => s.playing)
   const theme = useThemeStore((s) => s.effective)
@@ -166,13 +167,19 @@ export default function App() {
       // sound with no visible cause.
       if (route !== 'editor') return
       const el = e.target as HTMLElement | null
-      // Ctrl+Z / ⌘Z puts a deleted clip back. A box being typed in keeps its
-      // own undo; a slider or a tick box has none, so it doesn't stop this.
-      if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'z') {
+      // Ctrl+Z / ⌘Z steps back through the edits; with Shift (or Ctrl+Y) forward
+      // again. A box being typed in keeps its own undo; a slider or a tick box
+      // has none, so it doesn't stop this.
+      const letter = e.key.toLowerCase()
+      if ((e.metaKey || e.ctrlKey) && !e.altKey && (letter === 'z' || (letter === 'y' && !e.shiftKey))) {
         const typing = el?.isContentEditable || el?.matches?.('textarea, input:not([type=range], [type=checkbox], [type=radio], [type=file])')
-        if (typing || !useEditorStore.getState().deleted) return
+        if (typing) return
+        const forward = letter === 'y' || e.shiftKey
+        const { past, future } = useEditorStore.getState()
+        if (!(forward ? future : past).length) return
         e.preventDefault()
-        undoDelete()
+        if (forward) redo()
+        else undo()
         return
       }
       if (el && (/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName) || el.isContentEditable)) return
@@ -195,7 +202,7 @@ export default function App() {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [cut, removeSelected, undoDelete, setPlaying, playing, route, status])
+  }, [cut, removeSelected, undo, redo, setPlaying, playing, route, status])
 
   const editing = clips > 0
 

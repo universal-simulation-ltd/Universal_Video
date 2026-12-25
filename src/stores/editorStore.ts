@@ -153,6 +153,13 @@ export const EDITOR_ACCEPT = [
 
 export type Placement = 'append' | 'intro' | 'outro'
 
+/** What Undo and Redo move between: the frame and the export settings stay as they are. */
+type Step = Pick<Timeline, 'sources' | 'clips'>
+
+const MAX_STEPS = 100
+/** Changes of one kind closer together than this are one step: a drag, a slider. */
+const SAME_STEP_MS = 1000
+
 interface EditorState {
   status: EditorStatus
   supported: boolean | null
@@ -265,6 +272,12 @@ interface EditorState {
 
   cut(): void
   removeSelected(): void
+  /** The clips as they were before each edit, and what Redo would put back. */
+  past: Step[]
+  future: Step[]
+  /** Step back through the edits, and forward again. */
+  undo(): void
+  redo(): void
   /** Put the last deleted clip back exactly as it was. */
   undoDelete(): void
   trim(clipId: ClipId, edge: 'in' | 'out', timelineSec: number): void
@@ -371,8 +384,9 @@ export const useEditorStore = create<EditorState>((set, get) => {
    * output term by a factor of eight — it has to be counted here, while the
    * user can still change it, rather than discovered when Export is pressed.
    */
-  function reflow(timeline: Timeline, overrides: Partial<EditorState> = {}) {
-    const { assets, settings, frame, mode, deleted } = get()
+  let lastStep = { key: '', at: 0 }
+  function reflow(timeline: Timeline, overrides: Partial<EditorState> = {}, key = '') {
+    const { assets, settings, frame, mode, deleted, past, timeline: current } = get()
     const framed = applyFrame(timeline, frame)
     // ⚠️ The MODE goes into the plan, because the two modes predict different
     // numbers from the same timeline — a gap is black in a joined movie and
@@ -388,7 +402,18 @@ export const useEditorStore = create<EditorState>((set, get) => {
       : null
     // Any edit, frame or mode change answers a stale "can't be written out
     // yet" notice: it described a timeline that no longer exists.
+    let history: Partial<EditorState> = {}
+    if (!sameClips(framed, current)) {
+      const now = Date.now()
+      const merged = key !== '' && key === lastStep.key && now - lastStep.at < SAME_STEP_MS
+      lastStep = { key, at: now }
+      history = {
+        past: merged ? past : [...past, { sources: current.sources, clips: current.clips }].slice(-MAX_STEPS),
+        future: [],
+      }
+    }
     set({
+      ...history,
       timeline: framed,
       plan,
       blocked: null,
@@ -400,7 +425,34 @@ export const useEditorStore = create<EditorState>((set, get) => {
     } as Partial<EditorState>)
   }
 
+  /** One step back ('past') or forward again ('future'). */
+  function travel(from: 'past' | 'future') {
+    const { timeline, status, selectedClipId, ...state } = get()
+    // Not under an export that is reading the timeline, nor while files are
+    // being added to a copy of it.
+    if (status === 'exporting' || status === 'reading') return
+    const stack = [...state[from]]
+    let step = stack.pop()
+    // A drag that ended where it began left a step that changes nothing.
+    while (step && sameClips({ ...timeline, clips: step.clips }, timeline)) step = stack.pop()
+    if (!step) return set({ [from]: stack })
+    const to = from === 'past' ? 'future' : 'past'
+    const here = { sources: timeline.sources, clips: timeline.clips }
+    // Files opened since stay open; a card gets its old length back.
+    const sources = [...step.sources, ...timeline.sources.filter((s) => !step.sources.some((o) => o.id === s.id))]
+    lastStep = { key: '', at: 0 }
+    reflow({ ...timeline, sources, clips: step.clips }, {
+      [from]: stack,
+      [to]: [...state[to], here],
+      selectedClipId: step.clips.some((c) => c.id === selectedClipId) ? selectedClipId : null,
+      deleted: null,
+      status: step.clips.length ? 'editing' : 'empty',
+    })
+  }
+
   return {
+    past: [],
+    future: [],
     status: 'empty',
     supported: null,
     timeline: emptyTimeline(),
@@ -505,6 +557,8 @@ export const useEditorStore = create<EditorState>((set, get) => {
         status: timeline.clips.length ? 'editing' : 'empty',
         error: problems.length ? problems.join(' ') : null,
         selectedClipId: timeline.clips.length ? timeline.clips[timeline.clips.length - 1].id : null,
+        // Opening the first file is not an edit to step back over.
+        ...(opening ? { past: [], future: [] } : {}),
       })
       // Only opened so far: the files are on the disk and nothing is lost yet.
       if (opening && timeline.clips.length) set({ safeTimeline: get().timeline })
@@ -538,7 +592,7 @@ export const useEditorStore = create<EditorState>((set, get) => {
         return
       }
       set({ assets, settings: edit.settings, frame: edit.frame, mode: edit.mode, safeTimeline: null })
-      reflow(edit.timeline, { status: 'editing', selectedClipId: null })
+      reflow(edit.timeline, { status: 'editing', selectedClipId: null, past: [], future: [] })
     },
 
     select: (clipId) => set({ selectedClipId: clipId }),
@@ -587,25 +641,26 @@ export const useEditorStore = create<EditorState>((set, get) => {
       reflow(after, { selectedClipId: null, deleted: { clipId: selectedClipId, before: timeline, after } })
     },
 
+    undo: () => travel('past'),
+    redo: () => travel('future'),
+
     undoDelete: () => {
-      const { timeline, deleted, status } = get()
-      // Not under an export that is reading the timeline, nor while files are
-      // being added to a copy of it.
+      const { deleted, status } = get()
       if (!deleted || status === 'exporting' || status === 'reading') return
-      // The clips go back; the frame and the source list stay as they are now.
-      reflow({ ...timeline, clips: deleted.before.clips }, {
-        selectedClipId: deleted.clipId,
-        deleted: null,
-        status: status === 'empty' ? 'editing' : status,
-      })
+      // A delete still on offer is always the last step.
+      travel('past')
+      set({ selectedClipId: deleted.clipId })
     },
 
-    trim: (clipId, edge, timelineSec) => reflow(trimClip(get().timeline, clipId, edge, timelineSec)),
+    trim: (clipId, edge, timelineSec) =>
+      reflow(trimClip(get().timeline, clipId, edge, timelineSec), {}, `trim:${clipId}:${edge}`),
 
-    cancelTrim: (before) =>
-      reflow({ ...get().timeline, clips: before.timeline.clips }, { deleted: before.deleted }),
+    cancelTrim: (before) => {
+      reflow({ ...get().timeline, clips: before.timeline.clips }, { deleted: before.deleted })
+      lastStep = { key: '', at: 0 }
+    },
 
-    drag: (clipId, startSec, track) => reflow(moveClip(get().timeline, clipId, startSec, track)),
+    drag: (clipId, startSec, track) => reflow(moveClip(get().timeline, clipId, startSec, track), {}, `drag:${clipId}`),
 
     transition: (clipId, side, kind, durationSec = DEFAULT_TRANSITION_SEC) => {
       const timeline = get().timeline
@@ -619,12 +674,14 @@ export const useEditorStore = create<EditorState>((set, get) => {
         reflow(applyCrossfade(timeline, clipId, durationSec))
         return
       }
-      reflow(setTransition(timeline, clipId, side, { kind, durationSec }))
+      reflow(setTransition(timeline, clipId, side, { kind, durationSec }), {}, `transition:${clipId}:${side}:${kind}`)
     },
 
-    audio: (clipId, patch) => reflow(setClipAudio(get().timeline, clipId, patch)),
+    audio: (clipId, patch) =>
+      reflow(setClipAudio(get().timeline, clipId, patch), {}, `audio:${clipId}:${Object.keys(patch).join()}`),
 
-    cardDuration: (sourceId, seconds) => reflow(setImageDuration(get().timeline, sourceId, seconds)),
+    cardDuration: (sourceId, seconds) =>
+      reflow(setImageDuration(get().timeline, sourceId, seconds), {}, `card:${sourceId}`),
 
     updateSettings: (patch) => {
       const settings = { ...get().settings, ...patch }
@@ -889,6 +946,8 @@ export const useEditorStore = create<EditorState>((set, get) => {
         timeline: emptyTimeline(),
         assets: {},
         selectedClipId: null,
+        past: [],
+        future: [],
         deleted: null,
         safeTimeline: null,
         playheadSec: 0,

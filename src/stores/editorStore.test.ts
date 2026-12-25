@@ -112,3 +112,53 @@ describe('unsaved work', () => {
     expect(unsaved()).toBe(true)
   })
 })
+
+describe('undo and redo', () => {
+  it('steps back through cuts, trims and deletes, and forward again', () => {
+    open('a')
+    const start = store().timeline.clips
+    useEditorStore.setState({ playheadSec: 5 })
+    store().cut()
+    const cut = store().timeline.clips
+    // Two moves of one drag are one step.
+    const first = cut[0].id
+    store().trim(first, 'out', 4)
+    store().trim(first, 'out', 3)
+    const trimmed = store().timeline.clips
+    store().select(first)
+    store().removeSelected()
+
+    store().undo()
+    expect(store().timeline.clips).toEqual(trimmed)
+    store().undo()
+    expect(store().timeline.clips).toEqual(cut)
+    store().undo()
+    expect(store().timeline.clips).toEqual(start)
+    store().undo()
+    expect(store().timeline.clips).toEqual(start)
+
+    store().redo()
+    store().redo()
+    expect(store().timeline.clips).toEqual(trimmed)
+  })
+
+  it('forgets Redo after a new edit', () => {
+    open('a')
+    useEditorStore.setState({ playheadSec: 5 })
+    store().cut()
+    store().undo()
+    useEditorStore.setState({ playheadSec: 2 })
+    store().cut()
+    expect(store().future).toHaveLength(0)
+  })
+
+  it('has nothing to step back over after starting again', () => {
+    open('a')
+    useEditorStore.setState({ playheadSec: 5 })
+    store().cut()
+    store().reset()
+    expect(store().past).toHaveLength(0)
+    store().undo()
+    expect(store().status).toBe('empty')
+  })
+})
