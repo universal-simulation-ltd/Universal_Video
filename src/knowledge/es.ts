@@ -25,7 +25,6 @@ Universal Video abre archivos MP4, M4V y MOV, y genera MP4 con vídeo H.264 y so
 Hay archivos que no puede abrir:
 - **MKV y WebM**, que usan otro tipo de contenedor.
 - **AVI y WMV**, que normalmente también necesitan códecs que los navegadores no incluyen.
-- **MP4 fragmentado**, una variante que generan algunas grabadoras de pantalla y aplicaciones de teléfono.
 
 Si un archivo no se puede abrir, la aplicación te explica el motivo en cuanto lo añades, en lugar de fallar a mitad del proceso.`,
   },

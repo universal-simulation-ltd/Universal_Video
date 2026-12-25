@@ -25,7 +25,6 @@ Universal Video öffnet MP4-, M4V- und MOV-Dateien und schreibt MP4 mit H.264-Vi
 Einige Dateien kann die App nicht öffnen:
 - **MKV und WebM**, die eine andere Art von Container verwenden.
 - **AVI und WMV**, die meist zusätzlich Codecs benötigen, die Browser nicht mitbringen.
-- **Fragmentiertes MP4**, eine Variante, die manche Bildschirmrekorder und Handy-Apps erzeugen.
 
 Lässt sich eine Datei nicht öffnen, nennt dir die App den Grund, sobald du sie hinzufügst, statt mitten in der Arbeit abzubrechen.`,
   },

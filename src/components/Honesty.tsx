@@ -168,8 +168,8 @@ export default function Honesty() {
         </Row>
 
         <Row term="Reads" summary="MP4, M4V and MOV — not MKV, WebM, AVI or WMV.">
-          MP4, M4V and MOV. <strong className="font-semibold">Not MKV, WebM, AVI or WMV</strong>, and
-          not fragmented MP4. MKV needs a different container reader; AVI and WMV
+          MP4, M4V and MOV, fragmented MP4 (what browsers record) included.{' '}
+          <strong className="font-semibold">Not MKV, WebM, AVI or WMV</strong>. MKV needs a different container reader; AVI and WMV
           need one <em>and</em> a codec the browser doesn’t have, so a reader would
           buy a different error message rather than a working conversion.
         </Row>

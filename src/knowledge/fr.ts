@@ -25,7 +25,6 @@ Universal Video ouvre les fichiers MP4, M4V et MOV, et produit des fichiers MP4 
 Certains fichiers ne peuvent pas être ouverts :
 - **MKV et WebM**, qui utilisent un autre type de conteneur.
 - **AVI et WMV**, qui nécessitent en général aussi des codecs absents des navigateurs.
-- **Le MP4 fragmenté**, une variante produite par certains enregistreurs d’écran et certaines applications de téléphone.
 
 Si un fichier ne peut pas être ouvert, l’application vous en indique la raison dès que vous l’ajoutez, au lieu d’échouer en cours de route.`,
   },

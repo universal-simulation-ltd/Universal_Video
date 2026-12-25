@@ -25,7 +25,6 @@ Universal Video opens MP4, M4V and MOV files, and it writes MP4 with H.264 video
 Some files it cannot open:
 - **MKV and WebM**, which use a different kind of container.
 - **AVI and WMV**, which usually also need codecs that browsers do not include.
-- **Fragmented MP4**, a variant that some screen recorders and phone apps produce.
 
 If a file cannot be opened, the app tells you why as soon as you add it, rather than failing part-way through.`,
   },

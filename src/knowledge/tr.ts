@@ -25,7 +25,6 @@ Universal Video MP4, M4V ve MOV dosyalarını açar; H.264 video ve AAC sesli MP
 Açamadığı bazı dosyalar vardır:
 - **MKV ve WebM**, farklı türde bir kapsayıcı kullanır.
 - **AVI ve WMV**, genellikle tarayıcılarda bulunmayan codec’lere de ihtiyaç duyar.
-- **Parçalı MP4**, bazı ekran kaydedicilerin ve telefon uygulamalarının ürettiği bir türdür.
 
 Bir dosya açılamıyorsa uygulama, işin ortasında başarısız olmak yerine, dosyayı eklediğiniz anda nedenini size söyler.`,
   },
