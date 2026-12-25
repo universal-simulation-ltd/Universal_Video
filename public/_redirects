@@ -20,6 +20,7 @@
 /video/icon-180.png       /icon-180.png         200
 /video/icon-192.png       /icon-192.png         200
 /video/icon-512.png       /icon-512.png         200
+/video/og-image.png         /og-image.png         200
 
 # The example clip. ⚠️ It NEEDS a rule of its own, like every other file in
 # `public/`: `dist/` is flat, so without one the SPA fallback below answers
