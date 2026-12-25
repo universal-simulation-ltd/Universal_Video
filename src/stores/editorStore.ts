@@ -36,6 +36,7 @@ import {
   setTransition,
   trimClip,
 } from '../lib/edit'
+import { defragment } from '../lib/defrag'
 import {
   DEFAULT_FRAME,
   applyFrame,
@@ -444,7 +445,7 @@ export const useEditorStore = create<EditorState>((set, get) => {
       const problems: string[] = []
       const remember: { file: File; probe: { durationSec: number; width: number; height: number } }[] = []
 
-      for (const file of files) {
+      for (let file of files) {
         const ext = file.name.split('.').pop()?.toLowerCase() ?? ''
         const isVideo = VIDEO_INPUT_EXTS.includes(ext)
         const isImage = IMAGE_INPUT_EXTS.includes(ext) || file.type.startsWith('image/')
@@ -462,6 +463,8 @@ export const useEditorStore = create<EditorState>((set, get) => {
         const id = newSourceId()
         let url: string | null = null
         try {
+          // Browser recordings are fragmented MP4, which is rearranged first.
+          if (isVideo) file = await defragment(file)
           url = URL.createObjectURL(file)
           let source: TimelineSource
           let fps: number | undefined

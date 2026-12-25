@@ -25,6 +25,7 @@ import ResultCard from './components/ResultCard'
 import MoreInfo from './components/MoreInfo'
 import StripsPreference from './components/StripsPreference'
 import UndoDelete from './components/UndoDelete'
+import { takeHandoff } from './lib/handoff'
 import { NAVIGATED, currentRoute, type Route } from './lib/route'
 import { hasUnsavedEdit } from './lib/unsaved'
 import { useEditorStore } from './stores/editorStore'
@@ -126,6 +127,17 @@ export default function App() {
   const playing = useEditorStore((s) => s.playing)
   const theme = useThemeStore((s) => s.effective)
   const resetPrefs = usePrefsStore((s) => s.reset)
+
+  // A recording sent over from Universal Recorder.
+  useEffect(() => {
+    const url = new URL(window.location.href)
+    if (url.searchParams.get('from') !== 'recorder') return
+    url.searchParams.delete('from')
+    window.history.replaceState(window.history.state, '', url)
+    void takeHandoff().then((file) => {
+      if (file) void useEditorStore.getState().addFiles([file])
+    })
+  }, [])
 
   // Probe H.264 encode support once, on arrival, so a Firefox visitor is told
   // before they pick a file rather than after waiting through one.
