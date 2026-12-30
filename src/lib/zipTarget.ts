@@ -35,6 +35,7 @@
  */
 
 import { openZip, type ZipStream } from '@unisim/media'
+import { translate } from '../i18n/translate'
 
 /* ── The bits of File System Access this app uses ────────────────────────────
  *
@@ -138,7 +139,7 @@ export async function chooseZipTarget(suggestedName: string): Promise<ZipTarget 
   try {
     handle = await show({
       suggestedName,
-      types: [{ description: 'Zip archive', accept: { 'application/zip': ['.zip'] } }],
+      types: [{ description: translate(document.documentElement.lang, 'Zip archive'), accept: { 'application/zip': ['.zip'] } }],
       // A stable id makes the browser reopen the folder they used last time,
       // which for someone cutting up a series of clips is most of the value.
       id: 'universal-video-pieces',

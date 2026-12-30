@@ -36,6 +36,7 @@ import {
   type VideoProgress,
   type VideoSettings,
 } from '@unisim/media'
+import { say } from '../i18n/message'
 import { evenEdge, outputFrame } from './frame'
 import { segmentsOf, separateBlocked } from './segments'
 import { createZip } from '@unisim/media'
@@ -97,7 +98,7 @@ export async function exportTimeline(
   onDetail?: (progress: VideoProgress) => void,
 ): Promise<ConvertedFile> {
   if (input.timeline.clips.length === 0) {
-    throw new Error('There is nothing on the timeline to export yet.')
+    throw new Error(say('There is nothing on the timeline to export yet.'))
   }
 
   if (exportRoute(input.timeline) === 'compress') {
@@ -159,7 +160,7 @@ async function compressSingleClip(
   const clip = timeline.clips[0]
   const source = timeline.sources.find((s) => s.id === clip.sourceId)
   const file = files[clip.sourceId]
-  if (!source || !file) throw new Error('That clip’s file is no longer open in this tab.')
+  if (!source || !file) throw new Error(say('That clip’s file is no longer open in this tab.'))
 
   // A phone clip shot upright keeps its quarter turn: @unisim/media 0.8.0
   // carries the source's display matrix into the re-encode (it used to write
@@ -298,7 +299,7 @@ export async function runSegments(
   const encode = options.encodePiece ?? exportTimeline
   const segments = segmentsOf(timeline)
   if (segments.length === 0) {
-    throw new Error(separateBlocked(timeline) ?? 'This edit cannot be written out as separate files.')
+    throw new Error(separateBlocked(timeline) ?? say('This edit cannot be written out as separate files.'))
   }
 
   const written: PieceRecord[] = []
@@ -325,7 +326,7 @@ export async function runSegments(
         written,
         failure: {
           piece,
-          reason: err instanceof Error ? err.message : 'the encoder stopped',
+          reason: err instanceof Error ? err.message : say('the encoder stopped'),
           missing: segments.slice(segment.index - 1).map((s) => s.name),
         },
       }

@@ -3,7 +3,7 @@ import { SUMMARY_LIMIT, summarise } from './summary'
 
 describe('summarise', () => {
   it('leaves a line that already fits completely alone', () => {
-    const short = 'MP4, M4V and MOV — not MKV, WebM, AVI or WMV.'
+    const short = 'MP4, M4V and MOV, not MKV, WebM, AVI or WMV.'
     expect(summarise(short)).toEqual({ text: short, truncated: false })
   })
 

@@ -30,6 +30,7 @@
  */
 
 import { clipSpan, type Clip, type Timeline } from '@unisim/media'
+import { say } from '../i18n/message'
 import { sourceOf } from './edit'
 
 export type ExportMode = 'one' | 'separate'
@@ -68,14 +69,14 @@ export interface Segment {
  */
 export function separateBlocked(timeline: Timeline): string | null {
   const clips = timeline.clips
-  if (clips.length === 0) return 'There is nothing on the timeline to export yet.'
+  if (clips.length === 0) return say('There is nothing on the timeline to export yet.')
 
   if (clips.length === 1) {
-    return 'Nothing is cut yet — move the playhead to where you want a split and press the Cut button beside it. Every piece you cut becomes its own file.'
+    return say('Nothing is cut yet: move the playhead to where you want a split and press the Cut button beside it. Every piece you cut becomes its own file.')
   }
 
   if (clips.some((c) => c.track !== 0)) {
-    return 'Separate files needs one row of clips. Two stacked clips play at the same moment, so they cannot be two files — slide the top one down beside the others first.'
+    return say('Separate files needs one row of clips. Two stacked clips play at the same moment, so they cannot be two files: slide the top one down beside the others first.')
   }
 
   // Overlaps are allowed — that is what a crossfade IS here (`applyCrossfade`
@@ -90,10 +91,10 @@ export function separateBlocked(timeline: Timeline): string | null {
       const b = clipSpan(ordered[j])
       if (b.start >= a.end - EPS) break // ordered by start: nothing later overlaps either
       if (j !== i + 1) {
-        return 'Three clips overlap at the same moment, so there is no order to write them out in. Slide them apart until each one only meets its neighbour, or export as one video.'
+        return say('Three clips overlap at the same moment, so there is no order to write them out in. Slide them apart until each one only meets its neighbour, or export as one video.')
       }
       if (b.end <= a.end + EPS) {
-        return 'One clip sits entirely inside another, so it has no piece of its own. Slide it out past the end of the clip underneath it, or export as one video.'
+        return say('One clip sits entirely inside another, so it has no piece of its own. Slide it out past the end of the clip underneath it, or export as one video.')
       }
     }
   }

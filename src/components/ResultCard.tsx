@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react'
 import { formatBytes } from '@unisim/media'
 import { selectRoute, useEditorStore } from '../stores/editorStore'
+import { useT } from '../i18n'
+import { rich } from '../i18n/rich'
 
 /**
  * What came out, and where it went.
@@ -21,6 +23,7 @@ import { selectRoute, useEditorStore } from '../stores/editorStore'
  *      is a poor answer when four of five pieces are perfectly good files.
  */
 export default function ResultCard() {
+  const { t, tr } = useT()
   const result = useEditorStore((s) => s.result)
   const savedTo = useEditorStore((s) => s.savedTo)
   const partial = useEditorStore((s) => s.partial)
@@ -85,32 +88,31 @@ export default function ResultCard() {
     // (BRANDING.md → Boxes, C). The tab stays neutral and names what it is;
     // green or amber stays on the card, and the title says it in words.
     <div className={`u-box u-box--key border px-5 pb-5 pt-6 ${tone.card}`}>
-      <span className="u-box__key">Result · {kind}</span>
+      <span className="u-box__key">{t('Result')} · {kind}</span>
       <p ref={titleRef} tabIndex={-1} className={`text-[15px] font-semibold outline-none ${tone.title}`}>
         {partial
-          ? `Stopped after ${partial.written} of ${partial.total} — the ${partial.written} that finished are saved`
+          ? t('Stopped after {written} of {total}: the {written} that finished are saved', { written: partial.written, total: partial.total })
           : pieces
-            ? `Done — ${pieces.length} separate videos`
+            ? t('Done: {n} separate videos', { n: pieces.length })
             : !comparable
-              ? 'Done — your edit is written'
+              ? t('Done: your edit is written')
               : keptOriginal
-                ? 'Done — your original is already as small as it gets'
+                ? t('Done: your original is already as small as it gets')
                 : saving > 0.02
-                ? `Done — ${Math.round(saving * 100)}% smaller`
+                ? t('Done: {n}% smaller', { n: Math.round(saving * 100) })
                 : saving < -0.02
-                  ? `Done — but ${Math.round(-saving * 100)}% bigger than the original`
-                  : 'Done — about the same size'}
+                  ? t('Done, but {n}% bigger than the original', { n: Math.round(-saving * 100) })
+                  : t('Done: about the same size')}
       </p>
       <p className={`mt-1 text-[12px] tabular-nums ${tone.body}`}>
         {comparable ? `${formatBytes(sourceBytes)} → ` : ''}
         {formatBytes(size)}
-        {pieces && ' zipped'}
-        {predicted > 0 && !partial && !keptOriginal && ` (predicted ${formatBytes(predicted)})`}
+        {pieces && ` ${t('zipped')}`}
+        {predicted > 0 && !partial && !keptOriginal && ` (${t('predicted {size}', { size: formatBytes(predicted) })})`}
       </p>
       {keptOriginal && (
         <p className={`mt-1.5 text-[12px] leading-relaxed ${tone.body}`}>
-          This browser’s encoder couldn’t make it any smaller — a re-encode came out bigger — so
-          you’re getting your original back, untouched.
+          {t('This browser’s encoder couldn’t make it any smaller (a re-encode came out bigger), so you’re getting your original back, untouched.')}
         </p>
       )}
 
@@ -120,15 +122,14 @@ export default function ResultCard() {
       {partial && (
         <div className={`mt-3 rounded-xl bg-white/70 px-3 py-2.5 text-[12px] leading-relaxed dark:bg-slate-900/60 ${tone.body}`}>
           <p>
-            Piece {partial.written + 1} of {partial.total} could not be written — {partial.reason}
+            {t('Piece {index} of {total} could not be written: {reason}', { index: partial.written + 1, total: partial.total, reason: tr(partial.reason) })}
           </p>
           <p className="mt-1.5">
             {partial.missing.length === 1
-              ? 'This piece is missing:'
-              : `These ${partial.missing.length} pieces are missing:`}{' '}
-            <span className="font-medium">{partial.missing.join(', ')}</span>. Everything before it is
-            in the archive and is a complete file. Trimming or re-cutting the piece that stopped, then
-            exporting again, is usually enough — the pieces you already have are unaffected.
+              ? t('This piece is missing:')
+              : t('These {n} pieces are missing:', { n: partial.missing.length })}{' '}
+            <span className="font-medium">{partial.missing.join(', ')}</span>.{' '}
+            {t('Everything before it is in the archive and is a complete file. Trimming or re-cutting the piece that stopped, then exporting again, is usually enough: the pieces you already have are unaffected.')}
           </p>
         </div>
       )}
@@ -155,7 +156,7 @@ export default function ResultCard() {
                   onClick={() => downloadPiece(index)}
                   className="u-btn u-btn--quiet u-btn--sm shrink-0"
                 >
-                  Save
+                  {t('Save')}
                 </button>
               )}
             </li>
@@ -175,7 +176,7 @@ export default function ResultCard() {
                 <path d="M12 4v12M7 11l5 5 5-5M5 20h14" />
               </svg>
             </span>
-            {pieces ? `Save all ${pieces.length} as ${result.name}` : `Save ${result.name}`}
+            {pieces ? t('Save all {n} as {name}', { n: pieces.length, name: result.name }) : t('Save {name}', { name: result.name })}
           </button>
         )}
         <button
@@ -183,22 +184,19 @@ export default function ResultCard() {
           onClick={reset}
           className="u-btn"
         >
-          Start something else
+          {t('Start something else')}
         </button>
       </div>
 
       <p className={`mt-4 text-[11px] leading-relaxed ${tone.footer}`}>
         {savedTo ? (
           <>
-            Saved as <span className="font-medium">{savedTo.name}</span>, where you chose to put it —
-            each piece was written into it as it finished, so nothing was ever held in this tab
-            waiting for the rest. Nothing left this device to get there.
+            {rich(t('Saved as [{name}](file), where you chose to put it: each piece was written into it as it finished, so nothing was ever held in this tab waiting for the rest. Nothing left this device to get there.'), {
+              file: () => <span className="font-medium">{savedTo.name}</span>,
+            })}
           </>
         ) : piecesInTab || result ? (
-          <>
-            The file is held in this tab until you save it or leave. Closing the tab is the delete
-            button — there is nowhere else it could have gone.
-          </>
+          <>{t('The file is held in this tab until you save it or leave. Closing the tab is the delete button: there is nowhere else it could have gone.')}</>
         ) : null}
       </p>
     </div>

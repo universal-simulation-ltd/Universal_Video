@@ -36,7 +36,8 @@ import {
   setTransition,
   trimClip,
 } from '../lib/edit'
-import { defragment } from '../lib/defrag'
+import { defragment } from '@unisim/media'
+import { joined, say } from '../i18n/message'
 import {
   DEFAULT_FRAME,
   applyFrame,
@@ -343,9 +344,9 @@ function sourceRates(assets: Record<SourceId, SourceAsset>): SourceRates {
  */
 function failureMessage(outcome: SegmentOutcome): string {
   const failure = outcome.failure
-  if (!failure) return 'The export failed'
+  if (!failure) return say('The export failed')
   const { index, total, name } = failure.piece
-  return `Piece ${index} of ${total} (${name}) could not be written — ${failure.reason}`
+  return say('Piece {index} of {total} ({name}) could not be written: {reason}', { index, total, name, reason: failure.reason })
 }
 
 /** The partial-batch record, or null when every piece was written. */
@@ -504,10 +505,10 @@ export const useEditorStore = create<EditorState>((set, get) => {
 
         if (!isVideo && !isImage) {
           problems.push(
-            `This app reads MP4, M4V and MOV, plus images for intro and outro cards. A .${ext || '???'} ` +
-              `file isn’t one of them — and that’s not a missing feature so much as a different product: ` +
-              `MKV and AVI need a whole other container reader, and the browser can’t decode the video ` +
-              `inside an AVI or WMV even once it’s open.`,
+            say(
+              'This app reads MP4, M4V and MOV, plus images for intro and outro cards. A .{ext} file isn’t one of them, and that’s not a missing feature so much as a different product: MKV and AVI need a whole other container reader, and the browser can’t decode the video inside an AVI or WMV even once it’s open.',
+              { ext: ext || '???' },
+            ),
           )
           continue
         }
@@ -548,14 +549,14 @@ export const useEditorStore = create<EditorState>((set, get) => {
           // at a revoked URL.
           if (url) URL.revokeObjectURL(url)
           delete assets[id]
-          problems.push(err instanceof Error ? err.message : `${file.name} couldn’t be read`)
+          problems.push(err instanceof Error ? err.message : say('{name} couldn’t be read', { name: file.name }))
         }
       }
 
       set({ assets })
       reflow(timeline, {
         status: timeline.clips.length ? 'editing' : 'empty',
-        error: problems.length ? problems.join(' ') : null,
+        error: problems.length ? joined(problems) : null,
         selectedClipId: timeline.clips.length ? timeline.clips[timeline.clips.length - 1].id : null,
         // Opening the first file is not an edit to step back over.
         ...(opening ? { past: [], future: [] } : {}),
@@ -588,7 +589,7 @@ export const useEditorStore = create<EditorState>((set, get) => {
         if (get().status !== 'empty' || !(await take())) return letGo()
       } catch (err) {
         letGo()
-        set({ error: err instanceof Error ? err.message : 'That edit couldn’t be restored.' })
+        set({ error: err instanceof Error ? err.message : say('That edit couldn’t be restored.') })
         return
       }
       set({ assets, settings: edit.settings, frame: edit.frame, mode: edit.mode, safeTimeline: null })
@@ -883,7 +884,7 @@ export const useEditorStore = create<EditorState>((set, get) => {
         set({
           status: 'editing',
           progress: null,
-          error: err instanceof Error ? err.message : 'The export failed',
+          error: err instanceof Error ? err.message : say('The export failed'),
         })
       }
     },
@@ -914,7 +915,7 @@ export const useEditorStore = create<EditorState>((set, get) => {
         // Evicted by the budget, or cleared with the browser's site data. Say so
         // and take the row away rather than leaving a button that does nothing.
         await get().forgetRecent(id)
-        set({ error: 'That video isn’t in this browser any more — open it again from your files.' })
+        set({ error: say('That video isn’t in this browser any more: open it again from your files.') })
         return
       }
       await get().addFiles([file])
@@ -1049,7 +1050,7 @@ async function imageSize(file: File, url: string): Promise<{ width: number; heig
       bitmap = await createImageBitmap(file)
     } catch {
       throw new Error(
-        `${file.name} can’t be used as a card: this browser can’t draw it into a video. A JPEG or PNG works everywhere.`,
+        say('{name} can’t be used as a card: this browser can’t draw it into a video. A JPEG or PNG works everywhere.', { name: file.name }),
       )
     }
     const size = { width: bitmap.width, height: bitmap.height }
@@ -1059,7 +1060,7 @@ async function imageSize(file: File, url: string): Promise<{ width: number; heig
   return new Promise((resolve, reject) => {
     const img = new Image()
     img.onload = () => resolve({ width: img.naturalWidth, height: img.naturalHeight })
-    img.onerror = () => reject(new Error('That image couldn’t be opened by this browser.'))
+    img.onerror = () => reject(new Error(say('That image couldn’t be opened by this browser.')))
     img.src = url
   })
 }

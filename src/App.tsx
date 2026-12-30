@@ -32,6 +32,8 @@ import { useEditorStore } from './stores/editorStore'
 import { useThemeStore } from './stores/themeStore'
 import { usePrefsStore } from './stores/prefsStore'
 import { KNOWLEDGE_BASE } from './knowledge'
+import { useT } from './i18n'
+import { rich } from './i18n/rich'
 
 // The single page container. The navbar (via the SDK's `contentClassName`), the
 // page body and the footer all share it, so the suite switcher lines up with
@@ -84,11 +86,12 @@ const ABOUT: AboutAppConfig = {
  * on arrival and again every time a clip is added mid-edit.
  */
 function Reading({ show }: { show: boolean }) {
+  const { t } = useT()
   if (!show) return null
   return (
     <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-4 text-[13px] text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
       <DropRing size={34} motion="busy" aria-hidden />
-      <span>Reading the file’s header…</span>
+      <span>{t('Reading the file’s header…')}</span>
     </div>
   )
 }
@@ -115,6 +118,7 @@ function useRoute(): Route {
 }
 
 export default function App() {
+  const { t, tr } = useT()
   const route = useRoute()
   const status = useEditorStore((s) => s.status)
   const error = useEditorStore((s) => s.error)
@@ -237,12 +241,12 @@ export default function App() {
         // product's own name — email, the hub, Sign out), as BlackBook and PDF; no greeting in the bar
         // (James, 2026-10-30: "make this style the global rule").
         accountInTune
-        personalTitle={(name) => (name ? `${/s$/i.test(name.trim()) ? `${name}’` : `${name}’s`} Videos` : 'My Videos')}
+        personalTitle={(name) => (name ? t(/s$/i.test(name.trim()) ? '{name}’ Videos' : '{name}’s Videos', { name }) : t('My Videos'))}
         contentClassName={CONTAINER}
         product="video"
         productLogo={<ProductLogo />}
         actions={<AppMenu />}
-        actionsLabel="Video"
+        actionsLabel={t('Video')}
         // Actions ▸ Advanced ▸ Knowledge base (SDK 0.163.0): this app's own
         // articles, bundled from ./knowledge so they read offline.
         knowledgeBase={KNOWLEDGE_BASE}
@@ -308,7 +312,7 @@ export default function App() {
                 The old headline was the search phrase verbatim and has moved to
                 the meta description; see index.html before reordering these. */}
             <h1 className="text-2xl font-semibold text-slate-900 sm:text-3xl dark:text-slate-100">
-              Clip, cut and resize a video without uploading it
+              {t('Clip, cut and resize a video without uploading it')}
             </h1>
           </header>
         )}
@@ -316,8 +320,8 @@ export default function App() {
         <div className="space-y-4">
           {error && (
             <div role="alert" className="rounded-2xl bg-red-50 px-5 py-4 text-[12.5px] leading-relaxed text-red-900 dark:bg-red-950/40 dark:text-red-200">
-              <p className="font-semibold">That didn’t work</p>
-              <p className="mt-1">{error}</p>
+              <p className="font-semibold">{t('That didn’t work')}</p>
+              <p className="mt-1">{tr(error)}</p>
             </div>
           )}
 
@@ -357,20 +361,26 @@ export default function App() {
       <footer className="border-t border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
         <div className={`${CONTAINER} flex flex-row items-center gap-3 py-4 text-xs text-slate-500 sm:gap-4 dark:text-slate-400`}>
           <span>
-            With{' '}
-            <span aria-hidden="true" className="text-orange-600 dark:text-orange-400">&hearts;</span>
-            <span className="sr-only">love</span>{' '}
-            from{' '}
-            <a href="https://www.unisim.co.uk" target="_blank" rel="noreferrer" className="text-slate-700 underline-offset-2 hover:text-orange-700 hover:underline dark:text-slate-300 dark:hover:text-orange-400">
-              UNISIM.co.uk
-            </a>
+            {rich(t('With [love](heart) from [UNISIM.co.uk](site)'), {
+              heart: (love) => (
+                <>
+                  <span aria-hidden="true" className="text-orange-600 dark:text-orange-400">&hearts;</span>
+                  <span className="sr-only">{love}</span>
+                </>
+              ),
+              site: (name) => (
+                <a href="https://www.unisim.co.uk" target="_blank" rel="noreferrer" className="text-slate-700 underline-offset-2 hover:text-orange-700 hover:underline dark:text-slate-300 dark:hover:text-orange-400">
+                  {name}
+                </a>
+              ),
+            })}
           </span>
           <a
             href={REPO_URL}
             target="_blank"
             rel="noreferrer"
-            aria-label="Universal Video on GitHub"
-            title="View source on GitHub"
+            aria-label={t('Universal Video on GitHub')}
+            title={t('View source on GitHub')}
             className="ml-auto inline-flex shrink-0 items-center gap-1.5 text-slate-600 transition-colors hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100"
           >
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5" aria-hidden="true">

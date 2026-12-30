@@ -6,6 +6,9 @@ import VideoIllustration from './VideoIllustration'
 import { EDITOR_ACCEPT, useEditorStore } from '../stores/editorStore'
 import { MAX_FILE_BYTES, MAX_RECENTS } from '../lib/recents'
 import { useThemeStore } from '../stores/themeStore'
+import { useT } from '../i18n'
+import { rich } from '../i18n/rich'
+import { say } from '../i18n/message'
 
 /**
  * The front door.
@@ -37,6 +40,7 @@ import { useThemeStore } from '../stores/themeStore'
 const PILL = 'u-btn w-full justify-start whitespace-normal text-left'
 
 export default function Landing() {
+  const { t } = useT()
   const theme = useThemeStore((s) => s.effective)
   const addFiles = useEditorStore((s) => s.addFiles)
   const compressNow = useEditorStore((s) => s.compressNow)
@@ -63,7 +67,7 @@ export default function Landing() {
     try {
       const url = `${import.meta.env.BASE_URL}Example_Video.mp4`
       const res = await fetch(url)
-      if (!res.ok) throw new Error(`Couldn’t load the example video (${res.status})`)
+      if (!res.ok) throw new Error(say('Couldn’t load the example video ({status})', { status: res.status }))
       const blob = await res.blob()
       // ⚠️ Check what came back, not just the status. Under `/video/` the app is
       // served by rewrite rules (`public/_redirects`), and a missing rule for
@@ -73,7 +77,9 @@ export default function Landing() {
       // the two things is actually wrong.
       if (!blob.type.startsWith('video/') && !blob.type.startsWith('application/octet-stream')) {
         throw new Error(
-          `The example video isn’t being served properly — the site returned ${blob.type || 'no type'} instead of a video. Nothing is wrong with your browser; drop a file of your own and it will work.`,
+          say('The example video isn’t being served properly: the site returned {type} instead of a video. Nothing is wrong with your browser; drop a file of your own and it will work.', {
+            type: blob.type || say('no type'),
+          }),
         )
       }
       await addFiles([
@@ -97,8 +103,9 @@ export default function Landing() {
     if (!files.length) return
     if (files.length > 1) {
       useEditorStore.setState({
-        error:
-          'Compress takes one video at a time — the first one was opened. Drop several on the circle instead and they line up one after another.',
+        error: say(
+          'Compress takes one video at a time: the first one was opened. Drop several on the circle instead and they line up one after another.',
+        ),
       })
     }
     void compressNow([files[0]])
@@ -112,7 +119,7 @@ export default function Landing() {
       className={`${PILL} disabled:cursor-wait`}
     >
       <span className="u-btn__key" aria-hidden="true">🧪</span>
-      {loadingExample ? 'Opening example…' : 'Try with an example video'}
+      {loadingExample ? t('Opening example…') : t('Try with an example video')}
     </button>
   )
 
@@ -134,15 +141,16 @@ export default function Landing() {
           off-screen. */}
       <div className="order-1 min-w-0 lg:order-2">
         <h1 className="text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl lg:text-5xl dark:text-slate-100">
-          Videos that <span className="text-orange-600 dark:text-orange-400">just work</span>.
+          {rich(t('Videos that **just work**.'), {
+            strong: (words) => <span className="text-orange-600 dark:text-orange-400">{words}</span>,
+          })}
         </h1>
         {/* "All on your device" is the PrivacyNote's claim in short — on a
             laptop that note is under the card, below the fold, and "without
             uploading it" is no longer on the front door (it is the title and
             the editor's heading; see the ⚠️ above). */}
         <p className="mt-3 max-w-md text-slate-600 dark:text-slate-400">
-          Trim it, cut it, stack it, intro or outro it, and choose the size and
-          shape it comes out at — all on your device.
+          {t('Trim it, cut it, stack it, intro or outro it, and choose the size and shape it comes out at, all on your device.')}
         </p>
 
         {/* One box, read top to bottom: open → recent → compress → more
@@ -165,7 +173,7 @@ export default function Landing() {
                 className={`${PILL} select-none list-none`}
               >
                 <span className="u-btn__key" aria-hidden="true">🕘</span>
-                Recent videos
+                {t('Recent videos')}
                 <span
                   className="text-base text-slate-400 transition-transform group-open:rotate-180"
                   aria-hidden="true"
@@ -198,7 +206,7 @@ export default function Landing() {
                       <button
                         type="button"
                         onClick={() => void forgetRecent(r.id)}
-                        aria-label={`Forget ${r.name}`}
+                        aria-label={t('Forget {name}', { name: r.name })}
                         className="absolute right-2 top-1/2 -translate-y-1/2 rounded px-2 py-1.5 text-slate-400 hover:text-red-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600"
                       >
                         {/* ⚠️ An SVG, not `✕` — U+2715 has no glyph in iOS's
@@ -216,8 +224,10 @@ export default function Landing() {
                 {/* Said out loud, because a recents list that silently loses
                     the file you cared about is worse than not having one. */}
                 <p className="mt-2 px-1 text-[11px] leading-relaxed text-slate-500 dark:text-slate-500">
-                  Kept in this browser — the last {MAX_RECENTS}, and nothing over{' '}
-                  {formatBytes(MAX_FILE_BYTES)}. Nothing was uploaded to make this list.
+                  {t('Kept in this browser: the last {n}, and nothing over {size}. Nothing was uploaded to make this list.', {
+                    n: MAX_RECENTS,
+                    size: formatBytes(MAX_FILE_BYTES),
+                  })}
                 </p>
                 <div className="mt-3">{exampleButton}</div>
               </div>
@@ -228,7 +238,7 @@ export default function Landing() {
 
           <div className="mt-4 flex items-center gap-3 text-xs text-slate-500">
             <span className="h-px flex-1 bg-slate-200 dark:bg-slate-700" aria-hidden="true" />
-            <span>or</span>
+            <span>{t('or')}</span>
             <span className="h-px flex-1 bg-slate-200 dark:bg-slate-700" aria-hidden="true" />
           </div>
 
@@ -270,7 +280,7 @@ export default function Landing() {
             ].join(' ')}
           >
             <span className="u-btn__key" aria-hidden="true">⬇</span>
-            {dragOverCompress ? 'Drop to compress' : '1 Click Compress — one video, straight to smaller'}
+            {dragOverCompress ? t('Drop to compress') : t('1 Click Compress: one video, straight to smaller')}
           </button>
           <input
             ref={compressInputRef}
@@ -291,7 +301,7 @@ export default function Landing() {
               top of a small screen. */}
           <details className="group mt-3">
             <summary className="flex cursor-pointer select-none list-none items-center gap-2 px-1 py-1 text-xs font-medium uppercase tracking-wide text-slate-500 transition-colors hover:text-slate-700 dark:hover:text-slate-300">
-              <span>More options</span>
+              <span>{t('More options')}</span>
               <span
                 className="ml-auto text-base text-slate-400 transition-transform group-open:rotate-180"
                 aria-hidden="true"
@@ -314,7 +324,7 @@ export default function Landing() {
               className={`${PILL} mt-3`}
             >
               <span className="u-btn__key" aria-hidden="true">⇄</span>
-              Convert — pick the size, shape and quality
+              {t('Convert: pick the size, shape and quality')}
             </button>
             <input
               ref={convertInputRef}
@@ -338,7 +348,7 @@ export default function Landing() {
               className={`${PILL} mt-3`}
             >
               <span className="u-btn__key" aria-hidden="true">⧉</span>
-              Join videos — several, one after another
+              {t('Join videos: several, one after another')}
             </button>
             <input
               ref={joinInputRef}
@@ -361,11 +371,7 @@ export default function Landing() {
               after waiting through an export that cannot finish. */}
           {supported === false && (
             <p className="mt-5 rounded-xl bg-amber-50 px-4 py-3 text-left text-xs leading-relaxed text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
-              <strong className="font-semibold">This browser can’t do the encoding.</strong>{' '}
-              Writing the MP4 back out needs a WebCodecs H.264 <em>encoder</em>, and this
-              browser doesn’t have one — Firefox is the usual case. Chrome, Edge and
-              Safari 16.4+ do. You can still open a video and edit it here, but the
-              export will not run.
+              {rich(t('**This browser can’t do the encoding.** Writing the MP4 back out needs a WebCodecs H.264 *encoder*, and this browser doesn’t have one (Firefox is the usual case). Chrome, Edge and Safari 16.4+ do. You can still open a video and edit it here, but the export will not run.'))}
             </p>
           )}
         </div>

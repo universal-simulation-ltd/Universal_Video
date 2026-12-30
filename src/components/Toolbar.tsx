@@ -3,6 +3,7 @@ import { clipsAt } from '../lib/edit'
 import { timecode } from '../lib/timecode'
 import { FIT, ZOOM_STEP } from '../lib/zoom'
 import { EDITOR_ACCEPT, selectMaxZoom, useEditorStore, type Placement } from '../stores/editorStore'
+import { useT, type Key } from '../i18n'
 
 /**
  * The verbs. Everything here is one call into a pure function in `lib/edit.ts`
@@ -10,6 +11,7 @@ import { EDITOR_ACCEPT, selectMaxZoom, useEditorStore, type Placement } from '..
  * testable without it.
  */
 export default function Toolbar() {
+  const { t } = useT()
   const timeline = useEditorStore((s) => s.timeline)
   const playheadSec = useEditorStore((s) => s.playheadSec)
   const selectedClipId = useEditorStore((s) => s.selectedClipId)
@@ -66,30 +68,30 @@ export default function Toolbar() {
         disabled={busy || underPlayhead === 0}
         title={
           underPlayhead === 0
-            ? 'Move the playhead over a clip to cut it'
-            : `Split every clip at ${timecode(playheadSec)}`
+            ? t('Move the playhead over a clip to cut it')
+            : t('Split every clip at {time}', { time: timecode(playheadSec) })
         }
         keyShortcut="c"
       >
-        Cut at {timecode(playheadSec)}
+        {t('Cut at {time}', { time: timecode(playheadSec) })}
       </Action>
       <Action onClick={removeSelected} disabled={busy || !selectedClipId} danger>
-        Delete clip
+        {t('Delete clip')}
       </Action>
       <Action onClick={undo} disabled={busy || !canUndo} keyShortcut="Control+Z Meta+Z">
-        Undo
+        {t('Undo')}
       </Action>
       <Action onClick={redo} disabled={busy || !canRedo} keyShortcut="Control+Shift+Z Meta+Shift+Z">
-        Redo
+        {t('Redo')}
       </Action>
 
       <span className="mx-1 h-5 w-px bg-slate-200 dark:bg-slate-700" />
 
       {(['intro', 'append', 'outro'] as Placement[]).map((placement) => (
         <span key={placement}>
-          <input {...pickers[placement].inputProps} className="sr-only" aria-label={LABELS[placement]} />
+          <input {...pickers[placement].inputProps} className="sr-only" aria-label={t(LABELS[placement])} />
           <Action onClick={pickers[placement].open} disabled={busy}>
-            {LABELS[placement]}
+            {t(LABELS[placement])}
           </Action>
         </span>
       ))}
@@ -99,12 +101,12 @@ export default function Toolbar() {
           it is under. Zooming in is for placing a cut finer than the fitted
           width allows — it never goes the other way, because there is nothing
           outside the movie to look at. */}
-      <span role="group" aria-label="Timeline zoom" className="ml-auto flex items-center gap-1.5">
+      <span role="group" aria-label={t('Timeline zoom')} className="ml-auto flex items-center gap-1.5">
         <Action
           onClick={() => zoomBy(1 / ZOOM_STEP)}
           disabled={busy || !canZoomOut}
-          title="Zoom out"
-          label="Zoom out"
+          title={t('Zoom out')}
+          label={t('Zoom out')}
         >
           −
         </Action>
@@ -113,30 +115,30 @@ export default function Toolbar() {
           aria-live="polite"
           className="w-16 text-center text-[11px] tabular-nums text-slate-500"
         >
-          {atFit ? 'Fit' : `${Math.round(zoomFactor * 100)}%`}
+          {atFit ? t('Fit') : `${Math.round(zoomFactor * 100)}%`}
         </span>
         <Action
           onClick={() => zoomBy(ZOOM_STEP)}
           disabled={busy || !canZoomIn}
-          title="Zoom in"
-          label="Zoom in"
+          title={t('Zoom in')}
+          label={t('Zoom in')}
         >
           +
         </Action>
         <Action
           onClick={() => zoom(FIT)}
           disabled={busy || atFit}
-          title="Fit the whole movie to the width of the picture"
-          label="Fit the timeline to the width of the video"
+          title={t('Fit the whole movie to the width of the picture')}
+          label={t('Fit the timeline to the width of the video')}
         >
-          Fit
+          {t('Fit')}
         </Action>
       </span>
     </div>
   )
 }
 
-const LABELS: Record<Placement, string> = {
+const LABELS: Record<Placement, Key> = {
   intro: 'Add intro…',
   append: 'Add clips…',
   outro: 'Add outro…',

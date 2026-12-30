@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { formatBytes, formatDuration } from '@unisim/media'
 import { isOverrunning, projectedBytes } from '../lib/eta'
 import { useEditorStore } from '../stores/editorStore'
+import { useT } from '../i18n'
 
 /**
  * §10.4, point 5: "make trouble visible at 20%, not at 100%".
@@ -15,6 +16,7 @@ import { useEditorStore } from '../stores/editorStore'
  * Nobody should wait ten minutes to find out.
  */
 export default function Progress() {
+  const { t, locale } = useT()
   const progress = useEditorStore((s) => s.progress)
   const plan = useEditorStore((s) => s.plan)
   // This card REPLACES the export panel whose button had the focus, which
@@ -42,18 +44,18 @@ export default function Progress() {
             crawls for four minutes with nothing to say it is working through a
             list. */}
         <p ref={headingRef} tabIndex={-1} className="text-[13px] font-semibold text-slate-900 outline-none dark:text-slate-100">
-          {batch ? `Writing piece ${progress.piece.index} of ${progress.piece.total}…` : 'Writing the file…'}
+          {batch ? t('Writing piece {index} of {total}…', { index: progress.piece.index, total: progress.piece.total }) : t('Writing the file…')}
         </p>
         <p className="text-[12px] tabular-nums text-slate-500 dark:text-slate-400">
           {progress.secondsLeft === null
-            ? 'measuring this device…'
-            : `about ${formatDuration(progress.secondsLeft)} left`}
+            ? t('measuring this device…')
+            : t('about {time} left', { time: formatDuration(progress.secondsLeft) })}
         </p>
       </div>
 
       <div
         role="progressbar"
-        aria-label="Export progress"
+        aria-label={t('Export progress')}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={pct}
@@ -72,22 +74,24 @@ export default function Progress() {
       )}
 
       <p className="mt-3 text-[11.5px] tabular-nums text-slate-500 dark:text-slate-400">
-        {progress.framesDone.toLocaleString('en-GB')} of{' '}
-        {progress.framesTotal.toLocaleString('en-GB')} frames · {formatBytes(progress.bytesOut)} written{batch && ' in all'}
-        {predicted > 0 && ` · predicted ${formatBytes(predicted)}`}
+        {t('{done} of {total} frames', {
+          done: progress.framesDone.toLocaleString(locale ?? 'en-GB'),
+          total: progress.framesTotal.toLocaleString(locale ?? 'en-GB'),
+        })}{' '}
+        · {t(batch ? '{size} written in all' : '{size} written', { size: formatBytes(progress.bytesOut) })}
+        {predicted > 0 && ` · ${t('predicted {size}', { size: formatBytes(predicted) })}`}
       </p>
 
       {overrunning && (
         <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-[11.5px] leading-relaxed text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
-          This is running bigger than predicted — on course for about{' '}
-          {formatBytes(projected ?? 0)}. Very busy footage compresses worse than the
-          estimate assumes. Reload the tab to stop it if that is too big.
+          {t('This is running bigger than predicted, on course for about {size}. Very busy footage compresses worse than the estimate assumes. Reload the tab to stop it if that is too big.', {
+            size: formatBytes(projected ?? 0),
+          })}
         </p>
       )}
 
       <p className="mt-3 text-[11px] text-slate-400 dark:text-slate-500">
-        Keep this tab open and in front — browsers throttle background tabs, which
-        makes the encode crawl rather than fail.
+        {t('Keep this tab open and in front: browsers throttle background tabs, which makes the encode crawl rather than fail.')}
       </p>
     </div>
   )

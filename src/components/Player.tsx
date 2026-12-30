@@ -8,6 +8,8 @@ import {
   selectPictureWidth,
   useEditorStore,
 } from '../stores/editorStore'
+import { useT } from '../i18n'
+import { say } from '../i18n/message'
 
 /**
  * The canvas's backing store, in pixels across.
@@ -46,6 +48,7 @@ const PREVIEW_W = 640
  * the timeline's width and only means anything while the two boxes match.
  */
 export default function Player() {
+  const { t } = useT()
   const timeline = useEditorStore((s) => s.timeline)
   const assets = useEditorStore((s) => s.assets)
   const playing = useEditorStore((s) => s.playing)
@@ -273,7 +276,7 @@ export default function Player() {
           data-testid="preview"
           data-frame={`${frameWidth}x${frameHeight}`}
           role="img"
-          aria-label="Preview of the edit"
+          aria-label={t('Preview of the edit')}
           className="w-full rounded-xl bg-black"
         />
       </div>
@@ -302,8 +305,8 @@ export default function Player() {
         max={Math.max(duration, 0.1)}
         step={0.01}
         value={Math.min(playheadSec, duration)}
-        aria-label="Playhead"
-        aria-valuetext={`${timecode(Math.min(playheadSec, duration))} of ${timecode(duration)}`}
+        aria-label={t('Playhead')}
+        aria-valuetext={t('{time} of {total}', { time: timecode(Math.min(playheadSec, duration)), total: timecode(duration) })}
         data-testid="scrub"
         onChange={(e) => {
           setPlaying(false)
@@ -320,7 +323,7 @@ export default function Player() {
         <button
           type="button"
           onClick={() => setPlaying(!playing)}
-          aria-label={playing ? 'Pause' : 'Play'}
+          aria-label={playing ? t('Pause') : t('Play')}
           className="u-btn shrink-0 min-w-[6.5rem]"
         >
           <span className="u-btn__key" aria-hidden="true">
@@ -335,7 +338,7 @@ export default function Player() {
               </svg>
             )}
           </span>
-          {playing ? 'Pause' : 'Play'}
+          {playing ? t('Pause') : t('Play')}
         </button>
 
         <p className="ml-auto shrink-0 text-[12px] tabular-nums text-slate-600 dark:text-slate-300" data-testid="clock">
@@ -369,10 +372,10 @@ export default function Player() {
               onError={() => {
                 if (useEditorStore.getState().status === 'exporting') return
                 useEditorStore.setState({
-                  error:
-                    `${source.name} won’t play in this browser, so it shows as black. ` +
-                    'Its video is probably HEVC (H.265), which most browsers outside Apple’s can’t decode. ' +
-                    'Re-save it as H.264 (Most Compatible on an iPhone), or open the edit in Safari.',
+                  error: say(
+                    '{name} won’t play in this browser, so it shows as black. Its video is probably HEVC (H.265), which most browsers outside Apple’s can’t decode. Re-save it as H.264 (Most Compatible on an iPhone), or open the edit in Safari.',
+                    { name: source.name },
+                  ),
                 })
               }}
             />

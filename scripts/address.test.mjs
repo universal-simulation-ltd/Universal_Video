@@ -99,7 +99,9 @@ const uncommented = (source) => source.replace(/\/\*[\s\S]*?\*\//g, '').replace(
 
 /** The German or Spanish text of a source file: all of a `de.ts` or `de/…`, else its `de: {…}` / `de: '…'` entries. */
 function textOf(lang, file, source) {
-  const code = uncommented(source)
+  // A dictionary is keyed by the English ('Use {label}'), which is nobody's Spanish order.
+  const words = uncommented(source)
+  const code = /(^|\/)i18n\//.test(file) ? words.replace(/^[ \t]*'(?:\\.|[^'\\\r\n])*':/gm, '') : words
   if (new RegExp(`(^|/)${lang}(\\.lproj)?(/|\\.ts$)`).test(file)) return code
   const own = code.matchAll(new RegExp(`^([ \\t]*)'?${lang}'?: (?:\\{[^\\n]*\\n[\\s\\S]*?\\n\\1\\}|\\{.*\\}|['"\`].*)`, 'gm'))
   return [...own].map((m) => m[0]).join('\n')

@@ -551,10 +551,10 @@ test.describe('Universal Video', () => {
     //
     // More options is CLOSED until asked. Everything in it is a second way to
     // do what the circle already does, so it must not compete with the circle.
-    await expect(page.getByRole('button', { name: /^Convert —/ })).toBeHidden()
+    await expect(page.getByRole('button', { name: /^Convert:/ })).toBeHidden()
     await page.getByText('More options', { exact: true }).click()
-    await expect(page.getByRole('button', { name: /^Convert —/ })).toBeVisible()
-    await expect(page.getByRole('button', { name: /^Join videos —/ })).toBeVisible()
+    await expect(page.getByRole('button', { name: /^Convert:/ })).toBeVisible()
+    await expect(page.getByRole('button', { name: /^Join videos:/ })).toBeVisible()
 
     // ⚠️ And the spec sheet is NOT here any more (owner, 2026-08-24). It was
     // the right-hand column, and it was the thing standing in front of the
@@ -712,7 +712,7 @@ test.describe('Universal Video', () => {
 
     const [chooser] = await Promise.all([
       page.waitForEvent('filechooser'),
-      page.getByRole('button', { name: /^Convert —/ }).click(),
+      page.getByRole('button', { name: /^Convert:/ }).click(),
     ])
     await chooser.setFiles({ name: 'holiday.mp4', mimeType: 'video/mp4', buffer: FIXTURE_BYTES })
     await expect(page.locator('[data-testid=clip]')).toHaveCount(1, { timeout: 30_000 })
@@ -1512,7 +1512,7 @@ test.describe('Universal Video', () => {
     await expect(page.locator('[data-testid=clip]')).toHaveCount(2)
 
     // The whole UI of the feature: one pill. Its label counts the pieces.
-    await page.getByRole('button', { name: 'Separate files — 2' }).click()
+    await page.getByRole('button', { name: 'Separate files: 2' }).click()
     await page.getByRole('button', { name: /Export 2 separate videos/ }).click()
 
     // One bar across the batch, and a line saying which piece is under the
@@ -1558,7 +1558,7 @@ test.describe('Universal Video', () => {
     await page.getByRole('button', { name: /^Cut at / }).click()
     await expect(page.locator('[data-testid=clip]')).toHaveCount(2)
 
-    await page.getByRole('button', { name: 'Separate files — 2' }).click()
+    await page.getByRole('button', { name: 'Separate files: 2' }).click()
 
     // The ellipsis is the promise that a dialog is coming — it is on the button
     // only where the export will actually open one.
@@ -1610,7 +1610,7 @@ test.describe('Universal Video', () => {
     await drop(page, 'clip.mp4', FIXTURE_BYTES)
     await page.getByLabel('Playhead').fill('1')
     await page.getByRole('button', { name: /^Cut at / }).click()
-    await page.getByRole('button', { name: 'Separate files — 2' }).click()
+    await page.getByRole('button', { name: 'Separate files: 2' }).click()
     await page.getByRole('button', { name: /Export 2 separate videos/ }).click()
 
     // Back where they were: no progress, no result, no error shouting at them

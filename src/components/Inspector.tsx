@@ -2,6 +2,7 @@ import { clipDuration, clipSpan, type TransitionKind } from '@unisim/media'
 import { DEFAULT_TRANSITION_SEC, sourceById } from '../lib/edit'
 import { timecode } from '../lib/timecode'
 import { selectSelectedClip, useEditorStore } from '../stores/editorStore'
+import { useT } from '../i18n'
 
 /**
  * The selected clip, in numbers.
@@ -12,6 +13,7 @@ import { selectSelectedClip, useEditorStore } from '../stores/editorStore'
  * that could round differently.
  */
 export default function Inspector() {
+  const { t } = useT()
   const timeline = useEditorStore((s) => s.timeline)
   const clip = useEditorStore(selectSelectedClip)
   const trim = useEditorStore((s) => s.trim)
@@ -26,7 +28,7 @@ export default function Inspector() {
       // Nothing picked yet: an empty state, so the suite's Viewfinder box with
       // nothing in frame (BRANDING.md → Boxes, D), all four corners muted.
       <p className="u-box u-box--frame u-box--empty self-start px-5 py-6 text-[12.5px] text-slate-500 dark:text-slate-400">
-        Pick a clip on the timeline to trim it, mute it, or give it a transition.
+        {t('Pick a clip on the timeline to trim it, mute it, or give it a transition.')}
       </p>
     )
   }
@@ -39,27 +41,27 @@ export default function Inspector() {
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <h2 className="text-[13px] font-semibold text-slate-900 dark:text-slate-100">{source?.name}</h2>
         <p className="text-[11.5px] tabular-nums text-slate-500 dark:text-slate-400">
-          on V{clip.track + 1} · {timecode(span.start)}–{timecode(span.end)} ·{' '}
-          {timecode(clipDuration(clip))} long
+          {t('on V{n}', { n: clip.track + 1 })} · {timecode(span.start)}–{timecode(span.end)} ·{' '}
+          {t('{time} long', { time: timecode(clipDuration(clip)) })}
         </p>
       </div>
 
       <div className="grid grid-cols-3 gap-2">
         <NumberField
-          label="Starts at"
-          hint="seconds on the timeline"
+          label={t('Starts at')}
+          hint={t('seconds on the timeline')}
           value={clip.startSec}
           onChange={(v) => drag(clip.id, v, clip.track)}
         />
         <NumberField
-          label="In point"
-          hint="seconds into the file"
+          label={t('In point')}
+          hint={t('seconds into the file')}
           value={clip.inSec}
           onChange={(v) => trim(clip.id, 'in', clip.startSec + (v - clip.inSec))}
         />
         <NumberField
-          label="Out point"
-          hint="seconds into the file"
+          label={t('Out point')}
+          hint={t('seconds into the file')}
           value={clip.outSec}
           onChange={(v) => trim(clip.id, 'out', clip.startSec + (v - clip.inSec))}
         />
@@ -67,8 +69,8 @@ export default function Inspector() {
 
       {source?.kind === 'image' && (
         <NumberField
-          label="Card length"
-          hint="how long this still stays on screen"
+          label={t('Card length')}
+          hint={t('how long this still stays on screen')}
           value={source.durationSec}
           onChange={(v) => cardDuration(source.id, v)}
         />
@@ -88,15 +90,15 @@ export default function Inspector() {
             className="h-4 w-4 accent-orange-600 disabled:opacity-40"
           />
           <span className="text-[12.5px] font-semibold text-slate-800 dark:text-slate-200">
-            Keep this clip’s sound
+            {t('Keep this clip’s sound')}
           </span>
         </label>
         {source?.hasAudio === false ? (
-          <p className="text-[11px] text-slate-400">This file has no audio track, so there is nothing to keep.</p>
+          <p className="text-[11px] text-slate-400">{t('This file has no audio track, so there is nothing to keep.')}</p>
         ) : (
           <label className="flex items-center gap-3">
             <span className="w-16 shrink-0 text-[10px] font-bold uppercase tracking-[0.09em] text-slate-500">
-              Volume
+              {t('Volume')}
             </span>
             <input
               type="range"
@@ -104,7 +106,7 @@ export default function Inspector() {
               max={2}
               step={0.05}
               value={clip.audio.gain}
-              aria-label="Volume of this clip"
+              aria-label={t('Volume of this clip')}
               aria-valuetext={`${Math.round(clip.audio.gain * 100)}%`}
               disabled={!clip.audio.enabled}
               onChange={(e) => audio(clip.id, { gain: Number(e.target.value) })}
@@ -121,22 +123,20 @@ export default function Inspector() {
 
       <div className="grid gap-3 sm:grid-cols-2">
         <TransitionField
-          label="Coming in"
+          label={t('Coming in')}
           kind={clip.transitionIn?.kind ?? null}
           durationSec={clip.transitionIn?.durationSec ?? DEFAULT_TRANSITION_SEC}
           onChange={(kind, seconds) => transition(clip.id, 'in', kind, seconds)}
         />
         <TransitionField
-          label="Going out"
+          label={t('Going out')}
           kind={clip.transitionOut?.kind ?? null}
           durationSec={clip.transitionOut?.durationSec ?? DEFAULT_TRANSITION_SEC}
           onChange={(kind, seconds) => transition(clip.id, 'out', kind, seconds)}
         />
       </div>
       <p className="text-[11px] leading-relaxed text-slate-400 dark:text-slate-500">
-        A crossfade coming in slides this clip back over the one before it, because a dissolve needs
-        two pictures at once — the clips after it move with it, so the join doesn’t spring a gap. A
-        fade needs nothing behind it; it goes to and from black.
+        {t('A crossfade coming in slides this clip back over the one before it, because a dissolve needs two pictures at once. The clips after it move with it, so the join doesn’t spring a gap. A fade needs nothing behind it; it goes to and from black.')}
       </p>
 
       <button
@@ -149,7 +149,7 @@ export default function Inspector() {
             <path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" />
           </svg>
         </span>
-        Delete this clip
+        {t('Delete this clip')}
       </button>
     </div>
   )
@@ -166,22 +166,23 @@ function TransitionField({
   durationSec: number
   onChange: (kind: TransitionKind | null, seconds: number) => void
 }) {
+  const { t } = useT()
   return (
     <div className="flex flex-col gap-1.5">
       <span className="text-[10px] font-bold uppercase tracking-[0.09em] text-slate-500">{label}</span>
       <div className="flex gap-2">
         <select
           value={kind ?? 'none'}
-          aria-label={`${label} transition`}
+          aria-label={t('{label} transition', { label })}
           onChange={(e) => {
             const next = e.target.value
             onChange(next === 'none' ? null : (next as TransitionKind), durationSec)
           }}
           className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-[12px] text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
         >
-          <option value="none">Straight cut</option>
-          <option value="crossfade">Crossfade</option>
-          <option value="fade">Fade to/from black</option>
+          <option value="none">{t('Straight cut')}</option>
+          <option value="crossfade">{t('Crossfade')}</option>
+          <option value="fade">{t('Fade to/from black')}</option>
         </select>
         <input
           type="number"
@@ -189,7 +190,7 @@ function TransitionField({
           max={10}
           step={0.1}
           value={round(durationSec)}
-          aria-label={`${label} transition length in seconds`}
+          aria-label={t('{label} transition length in seconds', { label })}
           disabled={kind === null}
           // An emptied box is someone about to type, not a request for 0 s.
           onChange={(e) => {

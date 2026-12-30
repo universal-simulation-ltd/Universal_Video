@@ -1,6 +1,7 @@
 import { DropAnywhere, DropRing, useFileDrop } from '@unisim/sdk'
 import { EDITOR_ACCEPT, useEditorStore } from '../stores/editorStore'
 import DropWatermark from './DropWatermark'
+import { useT } from '../i18n'
 
 // The first screen, and the only one that isn't the editor. Its job is to say
 // what this is and take some files — one file or several, a trim or a five-clip
@@ -37,6 +38,7 @@ import DropWatermark from './DropWatermark'
 // and a file let go over the margin is taken rather than lost — dropping it on
 // the page with no handler would let the browser navigate away from the tab.
 export default function DropZone() {
+  const { t } = useT()
   const addFiles = useEditorStore((s) => s.addFiles)
 
   const drop = useFileDrop({
@@ -44,7 +46,7 @@ export default function DropZone() {
     accept: EDITOR_ACCEPT,
     clickToBrowse: true,
     pageWide: true,
-    label: 'Drop a video here, or choose a file',
+    label: t('Drop a video here, or choose a file'),
   })
 
   return (
@@ -61,19 +63,19 @@ export default function DropZone() {
       >
         <DropRing over={drop.over} size="100%" watermark={<DropWatermark />}>
           <span className="text-base font-semibold text-slate-900">
-            Drop a video here
+            {t('Drop a video here')}
           </span>
-          <span className="text-sm text-slate-500">MP4, M4V or MOV</span>
+          <span className="text-sm text-slate-500">{t('MP4, M4V or MOV')}</span>
           <span className="mt-1 text-sm font-semibold text-orange-700 underline underline-offset-2">
-            or choose a file
+            {t('or choose a file')}
           </span>
         </DropRing>
       </div>
 
       <DropAnywhere
         show={drop.pageOver}
-        title="Drop it anywhere"
-        hint="MP4, M4V or MOV — or an image for an intro or outro card"
+        title={t('Drop it anywhere')}
+        hint={t('MP4, M4V or MOV, or an image for an intro or outro card')}
       />
     </div>
   )

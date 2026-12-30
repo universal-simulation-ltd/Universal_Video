@@ -1,5 +1,6 @@
 import { formatBytes, formatDuration } from '@unisim/media'
 import { useEditorStore } from '../stores/editorStore'
+import { useT } from '../i18n'
 
 /**
  * What we know about each file on the timeline, read from its header in
@@ -11,6 +12,7 @@ import { useEditorStore } from '../stores/editorStore'
  * deleted can be put back without opening the file again.
  */
 export default function SourceBin() {
+  const { t } = useT()
   const timeline = useEditorStore((s) => s.timeline)
   const assets = useEditorStore((s) => s.assets)
   const reset = useEditorStore((s) => s.reset)
@@ -22,7 +24,7 @@ export default function SourceBin() {
     // A record of facts read from each file: the suite's Key box (BRANDING.md
     // → Boxes, C), its tab saying what the list is.
     <div className="u-box u-box--key bg-white px-5 pb-4 pt-6 dark:bg-slate-900">
-      <span className="u-box__key">{timeline.sources.length === 1 ? 'Source file' : 'Source files'}</span>
+      <span className="u-box__key">{timeline.sources.length === 1 ? t('Source file') : t('Source files')}</span>
       <div className="flex items-start gap-4">
         <ul className="min-w-0 flex-1 space-y-2">
           {timeline.sources.map((source) => {
@@ -36,9 +38,9 @@ export default function SourceBin() {
                 <p className="mt-0.5 text-[11.5px] tabular-nums text-slate-500 dark:text-slate-400">
                   {asset ? `${formatBytes(asset.file.size)} · ` : ''}
                   {source.width}×{source.height} · {formatDuration(source.durationSec)}
-                  {asset?.probe ? ` · ${Math.round(asset.probe.fps)} fps` : ' · still image'} ·{' '}
-                  {source.hasAudio ? 'with sound' : 'no sound'}
-                  {used === 0 ? ' · not on the timeline' : used > 1 ? ` · ${used} clips` : ''}
+                  {asset?.probe ? ` · ${t('{n} fps', { n: Math.round(asset.probe.fps) })}` : ` · ${t('still image')}`} ·{' '}
+                  {source.hasAudio ? t('with sound') : t('no sound')}
+                  {used === 0 ? ` · ${t('not on the timeline')}` : used > 1 ? ` · ${t('{n} clips', { n: used })}` : ''}
                 </p>
               </li>
             )
@@ -50,7 +52,7 @@ export default function SourceBin() {
           disabled={busy}
           className="u-btn u-btn--quiet u-btn--sm shrink-0"
         >
-          Start again
+          {t('Start again')}
         </button>
       </div>
     </div>

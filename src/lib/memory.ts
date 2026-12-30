@@ -49,6 +49,7 @@ import {
   type VideoQuality,
   type VideoSettings,
 } from '@unisim/media'
+import { say } from '../i18n/message'
 import { outputFrame } from './frame'
 import { segmentsOf, type ExportMode } from './segments'
 
@@ -286,10 +287,13 @@ export function planTimelineExport(
   // into a file and then refused on their total would rightly not believe it.
   // See `peakBytesForTimeline` for both.
   const because = streamed
-    ? `each piece goes into your file and is let go, so what binds is the longest single piece — about ${formatBytes(residentOutput)} of the ${formatBytes(estimate.bytes)} total`
+    ? say('each piece goes into your file and is let go, so what binds is the longest single piece: about {longest} of the {total} total', {
+        longest: formatBytes(residentOutput),
+        total: formatBytes(estimate.bytes),
+      })
     : mode === 'separate' && fileCount > 1
-      ? `the zip holds all ${fileCount} finished pieces at once, so what binds is still their total`
-      : 'the clips on the timeline stay in memory while it renders'
+      ? say('the zip holds all {n} finished pieces at once, so what binds is still their total', { n: fileCount })
+      : say('the clips on the timeline stay in memory while it renders')
 
   if (verdict === 'ok') {
     return { ...base, verdict, headline, detail: '', alternative: null }
@@ -302,11 +306,15 @@ export function planTimelineExport(
       ...base,
       verdict,
       headline,
-      detail:
-        `That is a lot for one browser tab to hold at once — ${because}. ` +
-        (alternative
-          ? `${alternative.label} would produce about ${formatBytes(alternative.estimate.bytes)} and has room to spare.`
-          : `Removing a clip, or trimming the ones you have, is the surest way to bring it down.`),
+      detail: say('That is a lot for one browser tab to hold at once: {because}. {advice}', {
+        because,
+        advice: alternative
+          ? say('{label} would produce about {size} and has room to spare.', {
+              label: alternative.label,
+              size: formatBytes(alternative.estimate.bytes),
+            })
+          : say('Removing a clip, or trimming the ones you have, is the surest way to bring it down.'),
+      }),
       alternative,
     }
   }
@@ -319,24 +327,39 @@ export function planTimelineExport(
   // problem is one file reads as the app not knowing what it was asked to do.
   // Same verdict, same arithmetic, different sentence.
   const asZip = mode === 'separate' && fileCount > 1
-  const size = `about ${formatBytes(estimate.bytes)}${asZip ? ` across ${fileCount} files` : ''}`
+  const size = asZip
+    ? say('about {size} across {n} files', { size: formatBytes(estimate.bytes), n: fileCount })
+    : say('about {size}', { size: formatBytes(estimate.bytes) })
   const cantHold = asZip
-    ? `which this browser can't hold at once — ${because}`
-    : `which this browser can't hold in one piece`
+    ? say("which this browser can't hold at once: {because}", { because })
+    : say("which this browser can't hold in one piece")
   // ⚠️ "Export the rest in a second batch" is the wrong advice once the pieces
   // are being streamed: splitting the batch does not lower the peak, because
   // the peak is ONE piece either way. The only thing that helps then is a
   // shorter longest piece — another cut through it.
   const lastResort = streamed
-    ? 'Cutting the longest piece in two is what brings this down — the batch can be any length, but no single piece can be.'
+    ? say('Cutting the longest piece in two is what brings this down: the batch can be any length, but no single piece can be.')
     : asZip
-      ? 'Take some clips off the timeline and export the rest in a second batch.'
-      : 'Export it in shorter pieces.'
+      ? say('Take some clips off the timeline and export the rest in a second batch.')
+      : say('Export it in shorter pieces.')
   const detail = sourcesAlone
-    ? `The clips on this timeline are ${formatBytes(sourceBytes)} of source between them, and every one has to be read into memory before its frames can be found — which is more than this device will hold. No output setting can fix that: take a clip off the timeline, or edit in shorter pieces.`
+    ? say('The clips on this timeline are {source} of source between them, and every one has to be read into memory before its frames can be found, which is more than this device will hold. No output setting can fix that: take a clip off the timeline, or edit in shorter pieces.', {
+        source: formatBytes(sourceBytes),
+      })
     : alternative
-      ? `This would produce ${size}, ${cantHold} alongside the ${formatBytes(sourceBytes)} of source it is cut from. ${alternative.label} produces about ${formatBytes(alternative.estimate.bytes)} — that fits.`
-      : `This would produce ${size} on top of ${formatBytes(sourceBytes)} of source, ${cantHold}, and no quality setting brings an edit this long far enough down. ${lastResort}`
+      ? say('This would produce {size}, {cantHold} alongside the {source} of source it is cut from. {label} produces about {other}, which fits.', {
+          size,
+          cantHold,
+          source: formatBytes(sourceBytes),
+          label: alternative.label,
+          other: formatBytes(alternative.estimate.bytes),
+        })
+      : say('This would produce {size} on top of {source} of source, {cantHold}, and no quality setting brings an edit this long far enough down. {lastResort}', {
+          size,
+          source: formatBytes(sourceBytes),
+          cantHold,
+          lastResort,
+        })
 
   return { ...base, verdict: 'refuse', headline, detail, alternative }
 }
@@ -382,7 +405,7 @@ function qualitiesFrom(quality: VideoQuality): VideoQuality[] {
 }
 
 function labelFor(maxHeight: MaxHeight, quality: VideoQuality): string {
-  const size = maxHeight === 'source' ? 'The original size' : `${maxHeight}p`
-  const q = quality === 'high' ? 'Best' : quality === 'balanced' ? 'Balanced' : 'Smaller'
-  return `${size} at ${q} quality`
+  const size = maxHeight === 'source' ? say('The original size') : `${maxHeight}p`
+  const q = say(quality === 'high' ? 'Best' : quality === 'balanced' ? 'Balanced' : 'Smaller')
+  return say('{size} at {quality} quality', { size, quality: q })
 }

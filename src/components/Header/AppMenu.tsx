@@ -2,6 +2,7 @@ import { MENU } from '@unisim/sdk'
 import { hrefFor, navigate } from '../../lib/route'
 import { useEditorStore } from '../../stores/editorStore'
 import { useThemeStore } from '../../stores/themeStore'
+import { useT } from '../../i18n'
 
 // The per-app rows that slot into <UniversalAppsNavBar />'s `actions` prop —
 // ROWS ONLY, no trigger and no panel of its own. The SDK renders them inside
@@ -33,6 +34,7 @@ function coloursFor(theme: 'light' | 'dark'): Colours {
 }
 
 export default function AppMenu() {
+  const { t } = useT()
   const reset = useEditorStore((s) => s.reset)
   const status = useEditorStore((s) => s.status)
   const theme = useThemeStore((s) => s.effective)
@@ -40,15 +42,15 @@ export default function AppMenu() {
 
   return (
     <>
-      <MenuLabel c={c}>This edit</MenuLabel>
+      <MenuLabel c={c}>{t('This edit')}</MenuLabel>
       <MenuRow
         c={c}
         glyph="🗑️"
-        label="Start again"
+        label={t('Start again')}
         onClick={reset}
         disabled={status === 'empty' || status === 'exporting'}
       />
-      <MenuLabel c={c}>About</MenuLabel>
+      <MenuLabel c={c}>{t('About')}</MenuLabel>
       {/* ⚠️ A LINK, not a button. This is the only way to the spec sheet now
           that it is off the editor page, so it has to behave like a way to a
           page: middle-click opens a tab, "copy link address" copies something
@@ -57,7 +59,7 @@ export default function AppMenu() {
       <MenuLink
         c={c}
         glyph="ℹ️"
-        label="More info"
+        label={t('More info')}
         href={hrefFor('more-info')}
         onNavigate={() => navigate('more-info')}
       />

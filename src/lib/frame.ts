@@ -32,6 +32,7 @@
  */
 
 import { targetFrameSize, type Timeline, type VideoSettings } from '@unisim/media'
+import type { Key } from '../i18n/de'
 import { fitInside } from './compose'
 
 export interface FrameSize {
@@ -43,7 +44,7 @@ export type FramePresetId = 'source' | 'landscape' | 'portrait' | 'square' | 'cu
 
 export interface FramePreset {
   id: FramePresetId
-  label: string
+  label: Key
   /** Null for the two presets whose size is not fixed: `source` and `custom`. */
   size: FrameSize | null
 }
@@ -78,9 +79,9 @@ export const DEFAULT_FRAME: FrameChoice = {
 
 export const FRAME_PRESETS: FramePreset[] = [
   { id: 'source', label: 'Match the source', size: null },
-  { id: 'landscape', label: 'Landscape — 1920 × 1080', size: { width: 1920, height: 1080 } },
-  { id: 'portrait', label: 'Portrait — 1080 × 1920', size: { width: 1080, height: 1920 } },
-  { id: 'square', label: 'Square — 1080 × 1080', size: { width: 1080, height: 1080 } },
+  { id: 'landscape', label: 'Landscape (1920 × 1080)', size: { width: 1920, height: 1080 } },
+  { id: 'portrait', label: 'Portrait (1080 × 1920)', size: { width: 1080, height: 1920 } },
+  { id: 'square', label: 'Square (1080 × 1080)', size: { width: 1080, height: 1080 } },
   { id: 'custom', label: 'Custom…', size: null },
 ]
 

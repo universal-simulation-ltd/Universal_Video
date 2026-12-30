@@ -7,8 +7,11 @@ import { hasUnsavedEdit } from '../lib/unsaved'
 import {
   adoptFiles, clearOldFiles, dropFiles, dropFilesOf, readFiles, takeCopy, type UnfinishedEdit as Edit,
 } from '../lib/unfinished'
+import { useT } from '../i18n'
+import { say } from '../i18n/message'
 
 export default function UnfinishedEdit({ className }: { className: string }) {
+  const { t, locale } = useT()
   const timeline = useEditorStore((s) => s.timeline)
   const safe = useEditorStore((s) => s.safeTimeline)
   const settings = useEditorStore((s) => s.settings)
@@ -50,7 +53,7 @@ export default function UnfinishedEdit({ className }: { className: string }) {
     const files = await readFiles(offer.value).catch(() => null)
     if (!files) {
       discard()
-      useEditorStore.setState({ error: 'The videos in that edit are no longer in this browser, so it can’t be restored.' })
+      useEditorStore.setState({ error: say('The videos in that edit are no longer in this browser, so it can’t be restored.') })
       return
     }
     await useEditorStore.getState().restoreEdit(offer.value, files, async () => {
@@ -59,14 +62,14 @@ export default function UnfinishedEdit({ className }: { className: string }) {
       return true
     })
   }
-  const when = offer.savedAt.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+  const when = offer.savedAt.toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' })
   return (
     <div className={className}>
       <div role="status" className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
-        <span>There’s an unfinished edit from {when}.</span>
+        <span>{t('There’s an unfinished edit from {when}.', { when })}</span>
         <span className="flex gap-1">
-          <button type="button" className="u-btn" onClick={() => void restore()}>Restore</button>
-          <button type="button" className="u-btn u-btn--quiet" onClick={discard}>Discard</button>
+          <button type="button" className="u-btn" onClick={() => void restore()}>{t('Restore')}</button>
+          <button type="button" className="u-btn u-btn--quiet" onClick={discard}>{t('Discard')}</button>
         </span>
       </div>
     </div>

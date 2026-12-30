@@ -19,6 +19,7 @@ import { selectPxPerSec, useEditorStore } from '../stores/editorStore'
 import { usePrefsStore } from '../stores/prefsStore'
 import { useStripWindow } from '../stores/stripWindowStore'
 import { FilmStrip, Waveform } from './ClipStrips'
+import { useT } from '../i18n'
 
 /**
  * The timeline: a ruler, and every clip drawn as a video lane and an audio lane
@@ -60,6 +61,7 @@ const TRACK_GAP = 6
 const RULER_H = 26
 
 export default function TimelineView() {
+  const { t } = useT()
   const timeline = useEditorStore((s) => s.timeline)
   const pxPerSec = useEditorStore(selectPxPerSec)
   const zoomFactor = useEditorStore((s) => s.zoomFactor)
@@ -154,7 +156,7 @@ export default function TimelineView() {
   return (
     <section
       data-testid="timeline"
-      aria-label="Timeline"
+      aria-label={t('Timeline')}
       className="rounded-2xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900"
     >
       {/* ⚠️ The full content width of the card, which is exactly what the
@@ -343,6 +345,7 @@ function ClipBlock({
   surfaceRef: RefObject<HTMLDivElement>
   showStrips: boolean
 }) {
+  const { t } = useT()
   const timeline = useEditorStore((s) => s.timeline)
   const file = useEditorStore((s) => s.assets[clip.sourceId]?.file)
   const selected = useEditorStore((s) => s.selectedClipId === clip.id)
@@ -447,7 +450,7 @@ function ClipBlock({
     }
   }
 
-  const name = source?.name ?? 'clip'
+  const name = source?.name ?? t('clip')
   const strip = showStrips && source && file
   const wave = strip && source.hasAudio && clip.audio.enabled
 
@@ -502,7 +505,7 @@ function ClipBlock({
         onPointerDown={onPointerDown('move')}
         onKeyDown={nudge}
         onClick={() => select(clip.id)}
-        aria-label={`${name}, ${timecode(span.start)} to ${timecode(span.end)}, track ${clip.track + 1}`}
+        aria-label={t('{name}, {from} to {to}, track {n}', { name, from: timecode(span.start), to: timecode(span.end), n: clip.track + 1 })}
         className="block h-full w-full cursor-grab text-left active:cursor-grabbing"
       >
         <span
@@ -512,7 +515,7 @@ function ClipBlock({
           {strip && (
             <FilmStrip clip={clip} source={source} file={file} leftPx={shownStart * pxPerSec} pxPerSec={pxPerSec} />
           )}
-          {clip.transitionIn && <Chevron title={`${clip.transitionIn.kind} in`} strip={!!strip} />}
+          {clip.transitionIn && <Chevron title={t(clip.transitionIn.kind === 'fade' ? 'fade in' : 'crossfade in')} strip={!!strip} />}
           {/* Over the pictures, the name sits on its own tint so it reads
               against any frame. */}
           <span
@@ -523,7 +526,7 @@ function ClipBlock({
             {name}
           </span>
           {strip && <span className="flex-1" />}
-          {clip.transitionOut && <Chevron title={`${clip.transitionOut.kind} out`} flipped strip={!!strip} />}
+          {clip.transitionOut && <Chevron title={t(clip.transitionOut.kind === 'fade' ? 'fade out' : 'crossfade out')} flipped strip={!!strip} />}
         </span>
         <span
           data-testid="audio-lane"
@@ -536,16 +539,16 @@ function ClipBlock({
           {wave && <Waveform clip={clip} file={file} leftPx={shownStart * pxPerSec} pxPerSec={pxPerSec} />}
           <span className="relative">
             {clip.audio.enabled
-              ? `sound · ${timecode(span.start, 1)}–${timecode(span.end, 1)}`
+              ? `${t('sound')} · ${timecode(span.start, 1)}–${timecode(span.end, 1)}`
               : source?.hasAudio === false
-                ? 'no sound in this file'
-                : 'muted'}
+                ? t('no sound in this file')
+                : t('muted')}
           </span>
         </span>
       </button>
 
-      <Handle side="in" clipId={clip.id} label={`Trim the start of ${name}`} onPointerDown={onPointerDown('in')} />
-      <Handle side="out" clipId={clip.id} label={`Trim the end of ${name}`} onPointerDown={onPointerDown('out')} />
+      <Handle side="in" clipId={clip.id} label={t('Trim the start of {name}', { name })} onPointerDown={onPointerDown('in')} />
+      <Handle side="out" clipId={clip.id} label={t('Trim the end of {name}', { name })} onPointerDown={onPointerDown('out')} />
     </div>
     </>
   )
