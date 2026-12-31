@@ -45,7 +45,7 @@ export default defineConfig(({ mode }) => {
         manifest: {
           name: 'Universal Video',
           short_name: 'UniVideo',
-          description: 'Compress a video without uploading it — trim, resize and shrink MP4 in your browser',
+          description: 'Compress a video without uploading it: trim, resize and shrink MP4 in your browser',
           theme_color: '#0f172a',
           background_color: '#f8fafc',
           display: 'standalone',
