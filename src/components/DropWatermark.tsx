@@ -65,8 +65,8 @@ export default function DropWatermark() {
       <g fill="none" strokeLinecap="round" strokeLinejoin="round">
         {/* The frame, 16:9 rather than square — the shape that says "video"
             where Images' is a photo and PDF's a portrait page. */}
-        <rect className="vw-frame" pathLength={100} x="30" y="10" width="60" height="34" rx="4" stroke={INK} strokeWidth="1.6" />
-        <path className="vw-play" pathLength={100} d="M54 20 L70 27 L54 34 Z" stroke={INK} strokeWidth="1.6" />
+        <rect className="vw-frame" pathLength={100} x="38" y="9" width="44" height="25" rx="3" stroke={INK} strokeWidth="1.6" />
+        <path className="vw-play" pathLength={100} d="M56 16.5 L67 21.5 L56 26.5 Z" stroke={INK} strokeWidth="1.6" />
 
         {/* The timeline. A clip on a track with a playhead is what makes this
             an editor rather than a player. */}

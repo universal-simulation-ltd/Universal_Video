@@ -90,7 +90,7 @@ export default function Progress() {
         </p>
       )}
 
-      <p className="mt-3 text-[11px] text-slate-400 dark:text-slate-500">
+      <p className="mt-3 text-[11px] text-slate-500 dark:text-slate-400">
         {t('Keep this tab open and in front: browsers throttle background tabs, which makes the encode crawl rather than fail.')}
       </p>
     </div>

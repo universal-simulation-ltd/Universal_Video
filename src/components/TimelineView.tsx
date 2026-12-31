@@ -201,7 +201,7 @@ export default function TimelineView() {
                   className="absolute left-0 right-0 rounded-lg border border-dashed border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-950/40"
                   style={{ top: i * (TRACK_H + TRACK_GAP), height: TRACK_H }}
                 >
-                  <span className="pointer-events-none absolute left-1 top-1 text-[9px] font-bold uppercase tracking-[0.08em] text-slate-400">
+                  <span className="pointer-events-none absolute left-1 top-1 text-[9px] font-bold uppercase tracking-[0.08em] text-slate-500 dark:text-slate-400">
                     V{track + 1}
                   </span>
                 </div>
@@ -259,7 +259,7 @@ function Ruler({
       {ticks.map((t) => (
         <div key={t} className="absolute bottom-0 top-0" style={{ left: t * pxPerSec }}>
           <div className="absolute bottom-0 h-2 w-px bg-slate-300 dark:bg-slate-700" />
-          <span className="absolute bottom-2.5 left-1 text-[9.5px] tabular-nums text-slate-400">
+          <span className="absolute bottom-2.5 left-1 text-[9.5px] tabular-nums text-slate-500 dark:text-slate-400">
             {timecode(t, step < 1 ? 1 : 0)}
           </span>
         </div>

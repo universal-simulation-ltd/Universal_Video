@@ -223,7 +223,7 @@ export default function Landing() {
                 </ul>
                 {/* Said out loud, because a recents list that silently loses
                     the file you cared about is worse than not having one. */}
-                <p className="mt-2 px-1 text-[11px] leading-relaxed text-slate-500 dark:text-slate-500">
+                <p className="mt-2 px-1 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
                   {t('Kept in this browser: the last {n}, and nothing over {size}. Nothing was uploaded to make this list.', {
                     n: MAX_RECENTS,
                     size: formatBytes(MAX_FILE_BYTES),
@@ -236,7 +236,7 @@ export default function Landing() {
             <div className="mt-5">{exampleButton}</div>
           )}
 
-          <div className="mt-4 flex items-center gap-3 text-xs text-slate-500">
+          <div className="mt-4 flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
             <span className="h-px flex-1 bg-slate-200 dark:bg-slate-700" aria-hidden="true" />
             <span>{t('or')}</span>
             <span className="h-px flex-1 bg-slate-200 dark:bg-slate-700" aria-hidden="true" />
@@ -300,14 +300,20 @@ export default function Landing() {
               to the bottom, which shoves the summary you just clicked off the
               top of a small screen. */}
           <details className="group mt-3">
-            <summary className="flex cursor-pointer select-none list-none items-center gap-2 px-1 py-1 text-xs font-medium uppercase tracking-wide text-slate-500 transition-colors hover:text-slate-700 dark:hover:text-slate-300">
+            <summary className="flex cursor-pointer select-none list-none items-center gap-2 px-1 py-1 text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400 transition-colors hover:text-slate-700 dark:hover:text-slate-300">
               <span>{t('More options')}</span>
-              <span
-                className="ml-auto text-base text-slate-400 transition-transform group-open:rotate-180"
+              <svg
+                viewBox="0 0 16 16"
+                className="ml-auto h-4 w-4 text-slate-400 transition-transform group-open:rotate-180"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
                 aria-hidden="true"
               >
-                ⌄
-              </span>
+                <path d="m4 6 4 4 4-4" />
+              </svg>
             </summary>
 
             {/* Both of these are the SAME `addFiles` the circle calls — what

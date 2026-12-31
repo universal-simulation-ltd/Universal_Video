@@ -212,7 +212,7 @@ export default function ExportPanel() {
                 disabled={busy}
                 onCommit={(width) => setCustomFrame({ width })}
               />
-              <span className="text-[12px] text-slate-400">×</span>
+              <span className="text-[12px] text-slate-500 dark:text-slate-400">×</span>
               <EvenSizeField
                 label={t('Frame height')}
                 value={frame.custom.height}
@@ -222,7 +222,7 @@ export default function ExportPanel() {
             </div>
           )}
 
-          <p className="text-[11px] leading-relaxed text-slate-400 dark:text-slate-500">
+          <p className="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
             {t('The movie is written at {width}×{height}. Anything that isn’t this shape is centred in it and the rest filled black: nothing is cropped and nothing is stretched.', {
               width: frameWidth,
               height: frameHeight,
@@ -267,7 +267,7 @@ export default function ExportPanel() {
               <option key={String(h.value)} value={String(h.value)}>{tr(h.label)}</option>
             ))}
           </select>
-          <p className="text-[11px] text-slate-400 dark:text-slate-500">
+          <p className="text-[11px] text-slate-500 dark:text-slate-400">
             {t('Names the shorter edge, so a clip filmed upright stays upright. Never scaled up.')}
           </p>
         </Field>
@@ -486,7 +486,7 @@ function ModeButton({
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-2">
-      <span className="text-[10px] font-bold uppercase tracking-[0.09em] text-slate-500">{label}</span>
+      <span className="text-[10px] font-bold uppercase tracking-[0.09em] text-slate-500 dark:text-slate-400">{label}</span>
       {children}
     </div>
   )

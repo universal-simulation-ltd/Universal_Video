@@ -37,7 +37,7 @@ export default function Inspector() {
   const span = clipSpan(clip)
 
   return (
-    <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+    <div className="space-y-4 self-start rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <h2 className="text-[13px] font-semibold text-slate-900 dark:text-slate-100">{source?.name}</h2>
         <p className="text-[11.5px] tabular-nums text-slate-500 dark:text-slate-400">
@@ -94,10 +94,10 @@ export default function Inspector() {
           </span>
         </label>
         {source?.hasAudio === false ? (
-          <p className="text-[11px] text-slate-400">{t('This file has no audio track, so there is nothing to keep.')}</p>
+          <p className="text-[11px] text-slate-500 dark:text-slate-400">{t('This file has no audio track, so there is nothing to keep.')}</p>
         ) : (
           <label className="flex items-center gap-3">
-            <span className="w-16 shrink-0 text-[10px] font-bold uppercase tracking-[0.09em] text-slate-500">
+            <span className="w-16 shrink-0 text-[10px] font-bold uppercase tracking-[0.09em] text-slate-500 dark:text-slate-400">
               {t('Volume')}
             </span>
             <input
@@ -112,7 +112,7 @@ export default function Inspector() {
               onChange={(e) => audio(clip.id, { gain: Number(e.target.value) })}
               className="min-w-0 flex-1 accent-orange-600 disabled:opacity-40"
             />
-            <span className="w-10 shrink-0 text-right text-[11px] tabular-nums text-slate-500">
+            <span className="w-10 shrink-0 text-right text-[11px] tabular-nums text-slate-500 dark:text-slate-400">
               {Math.round(clip.audio.gain * 100)}%
             </span>
           </label>
@@ -135,7 +135,7 @@ export default function Inspector() {
           onChange={(kind, seconds) => transition(clip.id, 'out', kind, seconds)}
         />
       </div>
-      <p className="text-[11px] leading-relaxed text-slate-400 dark:text-slate-500">
+      <p className="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
         {t('A crossfade coming in slides this clip back over the one before it, because a dissolve needs two pictures at once. The clips after it move with it, so the join doesn’t spring a gap. A fade needs nothing behind it; it goes to and from black.')}
       </p>
 
@@ -169,7 +169,7 @@ function TransitionField({
   const { t } = useT()
   return (
     <div className="flex flex-col gap-1.5">
-      <span className="text-[10px] font-bold uppercase tracking-[0.09em] text-slate-500">{label}</span>
+      <span className="text-[10px] font-bold uppercase tracking-[0.09em] text-slate-500 dark:text-slate-400">{label}</span>
       <div className="flex gap-2">
         <select
           value={kind ?? 'none'}
@@ -216,7 +216,7 @@ function NumberField({
 }) {
   return (
     <label className="flex flex-col gap-1">
-      <span className="text-[10px] font-bold uppercase tracking-[0.09em] text-slate-500">{label}</span>
+      <span className="text-[10px] font-bold uppercase tracking-[0.09em] text-slate-500 dark:text-slate-400">{label}</span>
       <input
         type="number"
         step={0.1}
@@ -232,7 +232,7 @@ function NumberField({
         }}
         className="w-full rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-[12px] tabular-nums text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
       />
-      <span className="text-[10px] text-slate-400">{hint}</span>
+      <span className="text-[10px] text-slate-500 dark:text-slate-400">{hint}</span>
     </label>
   )
 }

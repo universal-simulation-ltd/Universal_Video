@@ -113,7 +113,7 @@ export default function Toolbar() {
         <span
           data-testid="zoom-level"
           aria-live="polite"
-          className="w-16 text-center text-[11px] tabular-nums text-slate-500"
+          className="w-16 text-center text-[11px] tabular-nums text-slate-500 dark:text-slate-400"
         >
           {atFit ? t('Fit') : `${Math.round(zoomFactor * 100)}%`}
         </span>

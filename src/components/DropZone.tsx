@@ -29,9 +29,8 @@ import { useT } from '../i18n'
 //    are. The ring's centre is about 220px wide and clips 2.5rem of padding
 //    off each side; a paragraph does not go in it, and the card around it is
 //    the place for one. Put copy back here only if it is about the RING.
-//  • ⚠️ The ring's interior is painted `#ffffff` by the SDK in both themes, so
-//    the text inside it is fixed dark and carries NO `dark:` variant. Adding
-//    one puts white text on white.
+//  • The SDK paints the ring's interior to suit the theme, white or dark, so
+//    the text inside it needs a `dark:` colour of its own.
 //
 // `pageWide` is on and paired with `DropAnywhere`, which is the other half of
 // the pattern PDF and Images established: the circle is a target, not a wall,
@@ -54,19 +53,20 @@ export default function DropZone() {
     // inside a card in `App.tsx` that owns the padding, and having both meant
     // the ring was inset twice.
     <div className="flex flex-col items-center text-center">
-      {/* Outside the ring, so the picker is never the thing a drop lands on. */}
-      <input {...drop.inputProps} className="sr-only" />
+      {/* Outside the ring, so the picker is never the thing a drop lands on, and
+          out of the tab order: the ring is the button. */}
+      <input {...drop.inputProps} className="sr-only" tabIndex={-1} aria-hidden="true" />
 
       <div
         {...drop.dropzoneProps}
         className="w-64 max-w-full cursor-pointer rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-600 sm:w-72"
       >
         <DropRing over={drop.over} size="100%" watermark={<DropWatermark />}>
-          <span className="text-base font-semibold text-slate-900">
+          <span className="text-base font-semibold text-slate-900 dark:text-slate-100">
             {t('Drop a video here')}
           </span>
-          <span className="text-sm text-slate-500">{t('MP4, M4V or MOV')}</span>
-          <span className="mt-1 text-sm font-semibold text-orange-700 underline underline-offset-2">
+          <span className="text-sm text-slate-500 dark:text-slate-400">{t('MP4, M4V or MOV')}</span>
+          <span className="mt-1 text-sm font-semibold text-orange-700 underline underline-offset-2 dark:text-orange-400">
             {t('or choose a file')}
           </span>
         </DropRing>

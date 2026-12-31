@@ -98,7 +98,7 @@ export default function Honesty() {
           {openByDefault ? t('Close all') : t('Open all')}
         </button>
       </div>
-      <p className="mt-1 text-[12px] text-slate-500 dark:text-slate-500">
+      <p className="mt-1 text-[12px] text-slate-500 dark:text-slate-400">
         {t('Eleven straight answers. Open one for the reasoning.')}
       </p>
 
